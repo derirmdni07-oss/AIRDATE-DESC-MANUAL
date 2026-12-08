@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CariTV - USA Viral & Blocked Series</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%234f46e5'/><polygon points='26,20 46,32 26,44' fill='%23ffffff'/></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Optimasi render GPU agar scroll & buka web super ringan tanpa lag */
+        .tv-card { content-visibility: auto; contain-intrinsic-size: 160px 240px; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col">
+
+    <!-- Header: Pencarian Besar di Paling Atas + Navigasi Simpel di Bawahnya -->
+    <header class="bg-gray-900 border-b border-gray-800/80 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-3 py-3 flex flex-col gap-2.5">
+            
+            <!-- Kolom Pencarian Besar & Mudah Diklik -->
+            <form id="search-form" class="w-full max-w-3xl mx-auto flex shadow-lg">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="Cari judul TV series..." 
+                    class="w-full bg-gray-950 text-sm sm:text-base text-gray-100 px-4 py-3 rounded-l-xl border border-gray-700 focus:outline-none focus:border-indigo-500 placeholder-gray-500"
+                    required
+                >
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-5 sm:px-7 py-3 rounded-r-xl text-sm sm:text-base font-semibold transition shrink-0">
+                    Cari
+                </button>
+            </form>
+
+            <!-- Baris Folder & Jadwal Minimalis -->
+            <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-1.5">
+                    <a href="index.html" id="brand-logo" class="text-xs font-bold text-white pr-2 shrink-0">Cari<span class="text-indigo-400">TV</span></a>
+
+                    <select id="category-folder" onchange="switchCategory(this.value, 1)" aria-label="Pilih Folder" class="bg-gray-950 text-xs font-medium text-gray-200 border border-gray-800 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 cursor-pointer shrink-0">
+                        <option value="blocked_us">🚫 Blok USA</option>
+                        <option value="yt_reality">▶️ Viral YT</option>
+                        <option value="viral_us">🔥 Top USA</option>
+                    </select>
+
+                    <button onclick="switchCategory('yesterday', 1)" id="tab-yesterday" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-950 text-gray-400 hover:text-white border border-gray-800 shrink-0">◀ -1H</button>
+                    <button onclick="switchCategory('today', 1)" id="tab-today" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-950 text-gray-400 hover:text-white border border-gray-800 shrink-0">Hari Ini</button>
+                    <button onclick="switchCategory('tomorrow', 1)" id="tab-tomorrow" class="tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-950 text-gray-400 hover:text-white border border-gray-800 shrink-0">+1H ▶</button>
+                </div>
+
+                <span id="section-title" class="text-[11px] text-gray-400 truncate hidden sm:inline">🚫 Diblokir / Tidak Tayang di USA</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-3 py-3 flex-grow w-full">
+        
+        <!-- Bar Reset saat Pencarian Aktif -->
+        <div id="reset-bar" class="hidden mb-2 flex items-center justify-between">
+            <span id="mobile-title" class="text-xs font-medium text-gray-300 truncate"></span>
+            <button id="reset-btn" class="text-xs text-indigo-400 hover:underline shrink-0">← Kembali</button>
+        </div>
+
+        <!-- Skeleton / Loading Ringan -->
+        <div id="loading" class="hidden grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse hidden sm:block"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse hidden md:block"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse hidden md:block"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse hidden lg:block"></div>
+            <div class="aspect-[2/3] bg-gray-900 rounded-lg animate-pulse hidden lg:block"></div>
+        </div>
+
+        <!-- Pesan Kosong / Error -->
+        <div id="message-container" class="hidden text-center py-12 text-gray-400">
+            <p id="message-text" class="text-xs"></p>
+        </div>
+
+        <!-- Grid Responsif Semua Ukuran Layar (3 kolom di HP -> 8 kolom di Layar Besar) -->
+        <div id="results-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+
+        <!-- Paginasi Simpel -->
+        <div id="pagination-container" class="hidden flex justify-center items-center gap-3 mt-5">
+            <button id="prev-btn" class="bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40">← Prev</button>
+            <span id="page-info" class="text-xs text-gray-400">1 / 1</span>
+            <button id="next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40">Next →</button>
+        </div>
+    </main>
+
+    <!-- Footer Tipis -->
+    <footer class="border-t border-gray-900 py-2.5 text-center text-[10px] text-gray-600">
+        &copy; 2026 CariTV • DERI RAMDANI
+    </footer>
+
+    <script>
+        const API_KEY = "22be462e6d3de1dbab03d1ca50847b5a";
+        const IMG_BASE = "https://image.tmdb.org/t/p/w185"; // Resolusi ringan w185 agar load poster super cepat & anti-lag
+
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('search-input');
+        const resultsGrid = document.getElementById('results-grid');
+        const loadingEl = document.getElementById('loading');
+        const messageContainer = document.getElementById('message-container');
+        const messageText = document.getElementById('message-text');
+        const sectionTitle = document.getElementById('section-title');
+        const resetBtn = document.getElementById('reset-btn');
+        const resetBar = document.getElementById('reset-bar');
+        const mobileTitle = document.getElementById('mobile-title');
+        const paginationContainer = document.getElementById('pagination-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pageInfo = document.getElementById('page-info');
+        const categoryFolder = document.getElementById('category-folder');
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentQuery = '';
+        let currentCategory = 'blocked_us';
+        const cache = new Map(); // Cache memori agar pindah halaman/folder instan tanpa loading ulang
+
+        function getDateStr(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        function switchCategory(category, page = 1) {
+            currentCategory = category;
+            currentQuery = '';
+            searchInput.value = '';
+            resetBar.classList.add('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-950 text-gray-400 hover:text-white border border-gray-800 shrink-0";
+            });
+
+            if (['blocked_us', 'yt_reality', 'viral_us'].includes(category)) {
+                categoryFolder.value = category;
+                categoryFolder.classList.add('border-indigo-500');
+            } else {
+                categoryFolder.classList.remove('border-indigo-500');
+                const active = document.getElementById(`tab-${category}`);
+                if (active) active.className = "tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-500 shrink-0";
+            }
+
+            loadCategoryData(category, page);
+        }
+
+        async function filterNotInUS(shows) {
+            const checks = await Promise.all(
+                shows.map(async (show) => {
+                    try {
+                        const res = await fetch(`https://api.themoviedb.org/3/tv/${show.id}/watch/providers?api_key=${API_KEY}`);
+                        const data = await res.json();
+                        const us = data.results?.US;
+                        return (!us || (!us.flatrate && !us.free && !us.ads)) ? show : null;
+                    } catch {
+                        return null;
+                    }
+                })
+            );
+            return checks.filter(Boolean);
+        }
+
+        async function loadCategoryData(category, page = 1) {
+            setLoading(true);
+            clearMessage();
+
+            let url = "";
+            let badge = "USA";
+
+            if (category === 'blocked_us') {
+                sectionTitle.textContent = "🚫 Diblokir / Tidak Tayang di USA";
+                url = `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=en-US&without_origin_country=US&sort_by=popularity.desc&vote_count.gte=5&page=${page}`;
+                badge = "NO US";
+            } else if (category === 'yt_reality') {
+                sectionTitle.textContent = "▶️ Reality & Viral YouTube (Non-US)";
+                url = `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=en-US&with_genres=10764&without_origin_country=US&sort_by=popularity.desc&page=${page}`;
+                badge = "YT";
+            } else if (category === 'viral_us') {
+                sectionTitle.textContent = "🔥 Trafik Paling Viral di USA";
+                url = `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=en-US&watch_region=US&sort_by=popularity.desc&vote_count.gte=15&page=${page}`;
+                badge = "TOP US";
+            } else if (category === 'yesterday') {
+                const d = getDateStr(-1);
+                sectionTitle.textContent = `◀ Tayang Kemarin (${d})`;
+                url = `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=en-US&air_date.gte=${d}&air_date.lte=${d}&sort_by=popularity.desc&page=${page}`;
+                badge = "-1H";
+            } else if (category === 'today') {
+                const d = getDateStr(0);
+                sectionTitle.textContent = `📺 Tayang Hari Ini (${d})`;
+                url = `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=en-US&air_date.gte=${d}&air_date.lte=${d}&sort_by=popularity.desc&page=${page}`;
+                badge = "TODAY";
+            } else if (category === 'tomorrow') {
+                const d = getDateStr(1);
+                sectionTitle.textContent = `Tayang Besok ▶ (${d})`;
+                url = `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=en-US&air_date.gte=${d}&air_date.lte=${d}&sort_by=popularity.desc&page=${page}`;
+                badge = "+1H";
+            }
+
+            const cacheKey = `${category}_${page}`;
+            if (cache.has(cacheKey)) {
+                const cached = cache.get(cacheKey);
+                currentPage = cached.page;
+                totalPages = cached.totalPages;
+                renderCards(cached.results, badge);
+                updatePagination();
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (!data.results || data.results.length === 0) {
+                    showError("Tidak ada data ditemukan.");
+                    return;
+                }
+
+                let results = data.results;
+                if (category === 'blocked_us') {
+                    results = await filterNotInUS(results);
+                    if (results.length === 0 && page < 10) {
+                        return loadCategoryData(category, page + 1);
+                    }
+                }
+
+                currentPage = data.page;
+                totalPages = Math.min(data.total_pages, 500);
+                cache.set(cacheKey, { page: currentPage, totalPages, results });
+
+                renderCards(results, badge);
+                updatePagination();
+            } catch {
+                showError("Gagal memuat data. Periksa koneksi internet.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function searchShows(query, page = 1) {
+            currentCategory = 'search';
+            setLoading(true);
+            clearMessage();
+            resetBar.classList.remove('hidden');
+            mobileTitle.textContent = `Hasil: "${query}"`;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-950 text-gray-400 hover:text-white border border-gray-800 shrink-0";
+            });
+
+            sectionTitle.textContent = `🔍 "${query}"`;
+
+            try {
+                const res = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${API_KEY}&language=en-US&query=${encodeURIComponent(query)}&page=${page}`);
+                const data = await res.json();
+
+                if (!data.results || data.results.length === 0) {
+                    showError(`Series "${query}" tidak ditemukan.`);
+                    return;
+                }
+
+                currentPage = data.page;
+                totalPages = Math.min(data.total_pages, 500);
+                renderCards(data.results, "CARI");
+                updatePagination();
+            } catch {
+                showError("Terjadi kesalahan saat mencari.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function renderCards(shows, badgeLabel) {
+            const validShows = shows.filter(s => s.poster_path);
+            if (validShows.length === 0) {
+                showError("Tidak ada poster tersedia di halaman ini.");
+                return;
+            }
+
+            // Render 1x lewat DocumentFragment agar DOM cepat & bebas lag
+            const fragment = document.createDocumentFragment();
+            validShows.forEach(show => {
+                const year = show.first_air_date ? show.first_air_date.split('-')[0] : '-';
+                const rating = show.vote_average ? show.vote_average.toFixed(1) : '0.0';
+                const country = show.origin_country?.[0] || '';
+                const tag = country ? `${country}•${badgeLabel}` : badgeLabel;
+
+                const card = document.createElement('a');
+                card.href = `detail.html?id=${show.id}`;
+                card.rel = "noopener noreferrer";
+                card.className = "tv-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800/80 hover:border-indigo-500 flex flex-col";
+                
+                card.innerHTML = `
+                    <div class="relative aspect-[2/3] bg-gray-800">
+                        <img src="${IMG_BASE}${show.poster_path}" alt="${show.name}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                        <span class="absolute top-1 left-1 bg-red-600/90 text-white text-[9px] font-bold px-1 py-0.5 rounded leading-none">${tag}</span>
+                        <span class="absolute bottom-1 right-1 bg-gray-950/85 text-yellow-400 text-[9px] font-semibold px-1 py-0.5 rounded leading-none">★${rating}</span>
+                    </div>
+                    <div class="p-1.5">
+                        <h3 class="text-[11px] font-medium text-gray-100 truncate" title="${show.name}">${show.name}</h3>
+                        <p class="text-[10px] text-gray-500">${year}</p>
+                    </div>
+                `;
+                fragment.appendChild(card);
+            });
+
+            resultsGrid.innerHTML = '';
+            resultsGrid.appendChild(fragment);
+            paginationContainer.classList.remove('hidden');
+        }
+
+        function updatePagination() {
+            pageInfo.textContent = `${currentPage} / ${totalPages}`;
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+        }
+
+        function setLoading(state) {
+            loadingEl.classList.toggle('hidden', !state);
+            resultsGrid.classList.toggle('hidden', state);
+            if (state) paginationContainer.classList.add('hidden');
+        }
+
+        function showError(msg) {
+            resultsGrid.innerHTML = '';
+            paginationContainer.classList.add('hidden');
+            messageText.textContent = msg;
+            messageContainer.classList.remove('hidden');
+        }
+
+        function clearMessage() {
+            messageContainer.classList.add('hidden');
+        }
+
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = searchInput.value.trim();
+            if (q) {
+                currentQuery = q;
+                searchShows(q, 1);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => switchCategory('blocked_us', 1));
+        document.getElementById('brand-logo').addEventListener('click', (e) => {
+            e.preventDefault();
+            cache.clear();
+            switchCategory('blocked_us', 1);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                const target = currentPage - 1;
+                currentCategory === 'search' ? searchShows(currentQuery, target) : loadCategoryData(currentCategory, target);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                const target = currentPage + 1;
+                currentCategory === 'search' ? searchShows(currentQuery, target) : loadCategoryData(currentCategory, target);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        switchCategory('blocked_us', 1);
+    </script>
+</body>
+</html>
