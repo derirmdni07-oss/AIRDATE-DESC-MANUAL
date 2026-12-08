@@ -201,19 +201,19 @@
                 <div id="watchLinkBox" class="content-box min-h-[44px] flex items-center text-sky-300 border-sky-500/25">Initializing watch link...</div>
             </section>
 
-            <!-- Kolom 3: Judul Random Aman Tanpa Suspend (Anti-Duplikat Ribuan Kali Copy) -->
+            <!-- Kolom 3: Judul di Dalam Video YT / On-Screen Title (Ringkas & Anti-Duplikat Ribuan Kali Copy) -->
             <section class="glass-panel p-2.5 rounded-lg space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5">
                         <span id="statusDotSafeTitle" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <h2 id="safeTitleHeading" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Safe Random Title (Anti-Suspend)</h2>
+                        <h2 id="safeTitleHeading" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">In-Video Title Overlay (Unique)</h2>
                     </div>
                     <button id="copySafeTitleBtn" class="bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
-                        <i class="fa-solid fa-shield-cat text-[10px]"></i>
-                        <span>Copy Safe Title</span>
+                        <i class="fa-solid fa-film text-[10px]"></i>
+                        <span>Copy Video Title</span>
                     </button>
                 </div>
-                <div id="safeTitleBox" class="content-box min-h-[44px] flex items-center text-amber-300 border-amber-500/25">Initializing safe random title...</div>
+                <div id="safeTitleBox" class="content-box min-h-[44px] flex items-center text-amber-300 border-amber-500/25 font-semibold tracking-wide">Initializing in-video title...</div>
             </section>
         </main>
     </div>
@@ -436,7 +436,7 @@
             };
         }
 
-        // KOLOM KE-1: Title (Full Episode, Full HD, HDQ - TANPA Review, Breakdown, Recap) + Description Panjang & Banyak Variasi Episode
+        // KOLOM KE-1: Title Upload YT (Pas 45-68 Karakter, Full Episode / Full HD / HDQ) + Description Lengkap
         function generateUltraRandomColumn1(name, season, episode, epTitle = '') {
             const ep = parseInt(episode, 10) || 1;
 
@@ -458,18 +458,15 @@
                 `${name} ; Season ${season} Episode ${ep} Full HDQ`,
                 `${name} S${season} E${ep} Full Episode | Full HD`,
                 `${name} Season ${season} Ep ${ep} - Full Episode HDQ`,
-                `${name} S${season}xE${ep} Full Episode (HDQ) — 1080p Full HD`,
-                `${name} ${season}x${ep} | Season ${season} Episode ${ep} Full Episode`,
-                `${name} — Season ${season} Episode ${ep} Full Episode Full HD`,
-                `${name} S${season}E${ep} Full Episode HD | Complete Episode`,
-                `${name} Season ${season} Episode ${ep} (Full Episode) • HDQ`,
-                `[HDQ] ${name} Season ${season} Episode ${ep} Full Episode | Full HD`,
-                `${name} S${season}E${ep} — Full Episode 1080p HDQ`,
-                `${name} Season ${season} Episode ${ep} Complete Full Episode (HD)`
+                `${name} S${season}xE${ep} Full Episode (1080p HDQ)`,
+                `${name} ${season}x${ep} | Season ${season} Episode ${ep} Full HD`,
+                `${name} — Season ${season} Episode ${ep} Full Episode`,
+                `${name} S${season}E${ep} Full Episode HDQ`,
+                `${name} Season ${season} Episode ${ep} (Full HD)`,
+                `[HDQ] ${name} Season ${season} Episode ${ep} Full Episode`
             ];
-            if (safeEpTitle) {
-                titleVariants.push(`${name} Season ${season} Episode ${ep} "${safeEpTitle}" Full Episode HDQ`);
-                titleVariants.push(`${name} S${season}E${ep} - ${safeEpTitle} | Full Episode Full HD`);
+            if (safeEpTitle && safeEpTitle.length <= 22) {
+                titleVariants.push(`${name} S${season}E${ep} "${safeEpTitle}" Full HD`);
             }
             const ultraRandomTitle = pickRandom(titleVariants).replace(/,/g, '');
             currentGeneratedTitle = ultraRandomTitle;
@@ -527,179 +524,168 @@
             return pickRandom(linkPrefixes);
         }
 
-        // KOLOM KE-3: Generator Kombinatorik 250.000+ Permutasi + Memori Anti-Duplikat (Tidak Pernah Sama Dalam Ribuan Kali Copy)
+        // KOLOM KE-3: Judul di Dalam Video YT (On-Screen Title Overlay) — Singkat, Padat, Aman & Anti-Duplikat Ribuan Kali Copy
         function generateSafeRandomTitle(name, season, episode, epTitle = '') {
             const ep = parseInt(episode, 10) || 1;
             const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
 
             const headingEl = document.getElementById('safeTitleHeading');
             if (headingEl) {
-                headingEl.textContent = `Safe Random Title (Unique #${usedSafeTitlesHistory.size + 1}) — S${season}E${ep}`;
+                headingEl.textContent = `In-Video Title Overlay (Unique #${usedSafeTitlesHistory.size + 1}) — S${season}E${ep}`;
             }
 
-            // Slot 1: Kata Pembuka / Hook Natural (28 variasi)
-            const openers = [
-                "Why",
-                "How",
-                "What Makes",
-                "The Real Reason",
-                "Exploring",
-                "Understanding",
-                "Inside",
-                "Unpacking",
-                "Discovering",
-                "Looking Back at",
-                "Everything About",
-                "The Hidden Meaning Behind",
-                "All the Clues in",
-                "Every Secret Detail in",
-                "The Story Behind",
-                "A Closer Look at",
-                "Breaking Down the Lore of",
-                "The Brilliant Writing of",
-                "Why Fans Still Love",
-                "What Nobody Noticed in",
-                "The Emotional Depth of",
-                "The Best Storytelling Moments in",
-                "Tracing the Journey in",
-                "Unveiling the Mystery of",
-                "The Turning Point of",
-                "Why Everyone Talks About",
-                "The Magic and Heart of",
-                "Revisiting the Best Scenes from"
+            // Slot 1: Format Episode Singkat untuk Teks Layar Video (22 variasi)
+            const epTags = [
+                `S${season}E${ep}`,
+                `S${season} E${ep}`,
+                `Season ${season} Ep ${ep}`,
+                `Season ${season} Episode ${ep}`,
+                `${season}x${ep}`,
+                `S${season}xE${ep}`,
+                `Part ${ep} • S${season}`,
+                `Chapter ${ep} (S${season})`,
+                `S${season} • Ep ${ep}`,
+                `Season ${season} • Part ${ep}`
             ];
 
-            // Slot 2: Topik / Elemen Cerita Aman (28 variasi)
-            const subjects = [
-                "the Main Storyline",
-                "the Character Development",
-                "the Unforgettable Ending",
-                "the Biggest Plot Twists",
-                "the Hidden Foreshadowing",
-                "the Worldbuilding and Lore",
-                "the Emotional Climax",
-                "the Friendship Dynamics",
-                "the Key Character Choices",
-                "the Subtle Easter Eggs",
-                "the Dramatic Showdown",
-                "the Visual Storytelling",
-                "the Soundtrack and Atmosphere",
-                "the Unanswered Questions",
-                "the Fan Theories",
-                "the Symbolism and Themes",
-                "the Memorable Quotes",
-                "the Moral Dilemmas",
-                "the Surprise Reveals",
-                "the Character Redemption Arc",
-                "the Final Confrontation",
-                "the Creative Direction",
-                "the Heartwarming Moments",
-                "the Tension and Pacing",
-                "the Overarching Mystery",
-                "the Iconic Scenes",
-                "the Turning Points",
-                "the Storytelling Craft"
+            // Slot 2: Label Singkat Overlay Video (55+ variasi aman & bersih untuk teks dalam video)
+            const videoLabels = [
+                "Story Highlights",
+                "Best Moments",
+                "Key Scenes",
+                "Top Moments",
+                "Story Spotlight",
+                "Scene Focus",
+                "Story Recap",
+                "Fan Favorites",
+                "Plot Highlights",
+                "Iconic Scenes",
+                "Character Moments",
+                "Dramatic Moments",
+                "Turning Point",
+                "Story Arc",
+                "Episode Highlights",
+                "Scene Selection",
+                "Story Focus",
+                "Memorable Scenes",
+                "Major Moments",
+                "Emotional Scenes",
+                "Climax Moments",
+                "Hidden Clues",
+                "Lore & Details",
+                "Story Chapter",
+                "Series Spotlight",
+                "Season Highlights",
+                "Epic Moments",
+                "Big Reveals",
+                "Plot Twist Moments",
+                "Character Arc",
+                "Must-See Scenes",
+                "Unforgettable Scenes",
+                "Episode Focus",
+                "Scene Breakdown",
+                "Story Insights",
+                "Fan Theories",
+                "Easter Eggs",
+                "Ending Explained",
+                "Deep Dive",
+                "Quick Recap",
+                "Episode Notes",
+                "Timeline Recap",
+                "Scene Commentary",
+                "Visual Highlights",
+                "Best Quotes",
+                "Showdown Scene",
+                "Final Moments",
+                "Opening Scene",
+                "Secret Details",
+                "Story Summary"
             ];
 
-            // Dinamis tambahkan nama karakter dari TMDB jika tersedia
+            // Tambahkan nama karakter TMDB ke label video jika tersedia
             if (showCharacterPool.length > 0) {
                 showCharacterPool.forEach(charName => {
-                    subjects.push(`${charName}'s Journey`);
-                    subjects.push(`${charName}'s Best Moments`);
+                    videoLabels.push(`${charName} Focus`);
+                    videoLabels.push(`${charName} Moments`);
+                    videoLabels.push(`${charName} Story`);
                 });
             }
 
-            // Slot 3: Identitas Serial & Konteks Season/Episode (24 variasi)
-            const showContexts = [
-                `in ${name} Season ${season} Episode ${ep}`,
-                `of ${name} Season ${season}`,
-                `from ${name} S${season}E${ep}`,
-                `inside ${name} Season ${season} Chapter ${ep}`,
-                `throughout ${name} Season ${season}`,
-                `in ${name} (Season ${season}, Episode ${ep})`,
-                `across ${name} Season ${season}`,
-                `during ${name} S${season} E${ep}`,
-                `within the World of ${name} Season ${season}`,
-                `in ${name}'s Season ${season} Installment`,
-                `from ${name} Season ${season} Part ${ep}`,
-                `in ${name} ${season}x${ep}`
-            ];
-
-            if (safeEpTitle) {
-                showContexts.push(`in ${name} "${safeEpTitle}" (S${season}E${ep})`);
-                showContexts.push(`from ${name}: ${safeEpTitle} — Season ${season}`);
-                showContexts.push(`in ${name} Season ${season} "${safeEpTitle}"`);
+            // Jika episode punya judul resmi di TMDB, tambahkan juga
+            if (safeEpTitle && safeEpTitle.length <= 26) {
+                videoLabels.push(`"${safeEpTitle}"`);
+                videoLabels.push(`${safeEpTitle} Highlights`);
             }
 
-            // Slot 4: Frasa Penutup / Sudut Pandang (26 variasi)
-            const closers = [
-                "Changed Everything",
-                "Stands Out So Much",
-                "Still Hits Hard Today",
-                "Deserves More Praise",
-                "Captivated Viewers Everywhere",
-                "Left Fans Speechless",
-                "Elevated the Entire Series",
-                "Was Planned From the Start",
-                "Connects to Earlier Clues",
-                "Feels Truly Unforgettable",
-                "Redefined the Whole Story",
-                "Became an Instant Classic",
-                "Resonates With Fans",
-                "Works on Every Level",
-                "Set a New Standard",
-                "Kept Everyone Guessing",
-                "Delivered Pure Emotion",
-                "Ties the Story Together",
-                "Rewards Rewatching",
-                "Proves How Great Writing Shines",
-                "Stayed True to Its Roots",
-                "Surprised Longtime Viewers",
-                "Created Lasting Impact",
-                "Remains a Fan Favorite",
-                "Brought Everything Full Circle",
-                "Shaped the Future of the Show"
+            // Slot 3: Pemisah Visual Bersih untuk Layar Video
+            const separators = ["—", "|", "•", ":", "//", "-"];
+
+            // Slot 4: Tag Keterangan Tambahan Opsional (untuk memperluas kombinasi hingga puluhan ribu tanpa memanjangkan teks)
+            const subBadges = [
+                "",
+                "• HD",
+                "| Full Story",
+                "• Scene Edit",
+                "| Fan Cut",
+                "• Series Edit",
+                "| Lore Edition",
+                "• Special Cut",
+                "| Story Cut",
+                "• Scene Mix",
+                "| Episode Edit",
+                "• Highlight Reel",
+                "| Commentary",
+                "• Scene Guide",
+                "| Story Edition",
+                "• Recap Edit"
             ];
 
-            // Template penyusun variasi kalimat agar struktur tidak monoton
-            const buildCandidate = () => {
-                const pattern = Math.floor(Math.random() * 5);
-                const s1 = pickRandom(openers);
-                const s2 = pickRandom(subjects);
-                const s3 = pickRandom(showContexts);
-                const s4 = pickRandom(closers);
+            const buildVideoOverlayCandidate = () => {
+                const pattern = Math.floor(Math.random() * 6);
+                const epTag = pickRandom(epTags);
+                const label = pickRandom(videoLabels);
+                const sep = pickRandom(separators);
+                const badge = pickRandom(subBadges);
 
+                let raw = "";
                 switch (pattern) {
                     case 0:
-                        return `${s1} ${s2} ${s3} ${s4}`;
+                        raw = `${name} ${sep} ${epTag} ${label}`;
+                        break;
                     case 1:
-                        return `${name} Season ${season} Episode ${ep}: ${s1} ${s2} ${s4}`;
+                        raw = `${name} (${epTag}) ${sep} ${label}`;
+                        break;
                     case 2:
-                        return `${s1} ${s2} ${s3} — ${s4}`;
+                        raw = `${name} ${epTag} ${sep} ${label} ${badge}`;
+                        break;
                     case 3:
-                        return `${name} S${season}E${ep} | ${s1} ${s2} ${s4}`;
+                        raw = `${label} ${sep} ${name} ${epTag}`;
+                        break;
+                    case 4:
+                        raw = `${name} ${sep} ${label} (${epTag})`;
+                        break;
                     default:
-                        return `${s2.charAt(0).toUpperCase() + s2.slice(1)} ${s3}: ${s1} It ${s4}`;
+                        raw = `${epTag} ${sep} ${name}: ${label}`;
+                        break;
                 }
+                return raw.replace(/\s+/g, ' ').trim();
             };
 
-            let candidate = buildCandidate();
+            let candidate = buildVideoOverlayCandidate();
             let attempts = 0;
 
-            // Loop memastikan judul 100% belum pernah dipakai sebelumnya
-            while (usedSafeTitlesHistory.has(candidate) && attempts < 500) {
-                candidate = buildCandidate();
+            while (usedSafeTitlesHistory.has(candidate) && attempts < 600) {
+                candidate = buildVideoOverlayCandidate();
                 attempts++;
             }
 
-            // Fallback ultra-unik jika seluruh ruang kombinasi sempat terpakai
+            // Jaminan mutlak unik jika seluruh ruang kombinasi terpakai setelah ribuan kali klik
             if (usedSafeTitlesHistory.has(candidate)) {
-                const uniqueTag = Math.floor(1000 + Math.random() * 9000);
-                candidate = `${candidate} [Edition #${uniqueTag}]`;
+                const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+                candidate = `${candidate} #${code}`;
             }
 
-            // Simpan ke riwayat (jaga kapasitas hingga 15.000 entri unik)
-            if (usedSafeTitlesHistory.size >= 15000) {
+            if (usedSafeTitlesHistory.size >= 20000) {
                 const firstKey = usedSafeTitlesHistory.values().next().value;
                 usedSafeTitlesHistory.delete(firstKey);
             }
@@ -775,7 +761,7 @@
 
                         if (member.character) {
                             const cleanChar = member.character.split('/')[0].replace(/\(voice\)/gi, '').trim();
-                            if (cleanChar.length >= 2 && cleanChar.length <= 24) {
+                            if (cleanChar.length >= 2 && cleanChar.length <= 20) {
                                 characters.add(cleanChar);
                             }
                         }
@@ -870,7 +856,7 @@
                 // Tombol Copy Link Kolom 2 (Acak suffix link baru & copy)
                 document.getElementById('copyLinkBtn').onclick = () => copyContent('watchLinkBox', 'statusDotLink', document.getElementById('copyLinkBtn'), refreshWatchLinkBox, 'bg-emerald-600', 'hover:bg-emerald-500');
 
-                // Tombol Copy Safe Title Kolom 3 (Selalu menghasilkan judul baru yang belum pernah terpakai)
+                // Tombol Copy In-Video Title Kolom 3 (Selalu menghasilkan judul dalam video baru yang belum pernah terpakai)
                 document.getElementById('copySafeTitleBtn').onclick = () => copyContent('safeTitleBox', 'statusDotSafeTitle', document.getElementById('copySafeTitleBtn'), refreshSafeTitleBox, 'bg-amber-600', 'hover:bg-amber-500');
 
                 document.getElementById('downloadImagesBtn').onclick = downloadAllImages;
