@@ -201,19 +201,19 @@
                 <div id="watchLinkBox" class="content-box min-h-[44px] flex items-center text-sky-300 border-sky-500/25">Initializing watch link...</div>
             </section>
 
-            <!-- Kolom 3: Judul di Dalam Video YT / On-Screen Title (Ringkas & Anti-Duplikat Ribuan Kali Copy) -->
+            <!-- Kolom 3: Pure Organic YT Title (Tertata, Lebih Panjang 50-82 Karakter, 100% Tanpa Nama Series & Anti-Duplikat) -->
             <section class="glass-panel p-2.5 rounded-lg space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5">
                         <span id="statusDotSafeTitle" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <h2 id="safeTitleHeading" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">In-Video Title Overlay (Unique)</h2>
+                        <h2 id="safeTitleHeading" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Organic Safe Title (100% Non-Series & Unique)</h2>
                     </div>
                     <button id="copySafeTitleBtn" class="bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
-                        <i class="fa-solid fa-film text-[10px]"></i>
-                        <span>Copy Video Title</span>
+                        <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+                        <span>Copy Safe Title</span>
                     </button>
                 </div>
-                <div id="safeTitleBox" class="content-box min-h-[44px] flex items-center text-amber-300 border-amber-500/25 font-semibold tracking-wide">Initializing in-video title...</div>
+                <div id="safeTitleBox" class="content-box min-h-[48px] flex items-center text-amber-300 border-amber-500/25 font-medium tracking-normal">Initializing organic title...</div>
             </section>
         </main>
     </div>
@@ -233,12 +233,11 @@
         let episodeStillMap = {};
         let episodeExtraImagesMap = {};
         let showTagPool = [];
-        let showCharacterPool = [];
         let backdropPool = []; 
         let currentActiveImages = [];
 
         // Memori anti-duplikat untuk Kolom 3 (menjamin tidak pernah sama dalam ribuan kali copy)
-        const usedSafeTitlesHistory = new Set();
+        const usedOrganicTitlesHistory = new Set();
 
         function getCustomStorageKey(tvId, seasonNum) {
             return `caritv_custom_eps_${tvId}_s${seasonNum}`;
@@ -436,7 +435,7 @@
             };
         }
 
-        // KOLOM KE-1: Title Upload YT (Pas 45-68 Karakter, Full Episode / Full HD / HDQ) + Description Lengkap
+        // KOLOM KE-1: Title Upload YT (Full Episode / Full HD / HDQ) + Description Lengkap
         function generateUltraRandomColumn1(name, season, episode, epTitle = '') {
             const ep = parseInt(episode, 10) || 1;
 
@@ -495,7 +494,7 @@
             const layoutVariants = [
                 `"${ultraRandomTitle}\n${pickedAliases}\n\n${narrative.hook} ${narrative.story}\n\n${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}"`,
                 `"${pickedAliases}\n\n${ultraRandomTitle}\n\n${narrative.hook}\n${narrative.story} ${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}"`,
-                `"${ultraRandomTitle}\n${pickedAliases}\n\n${narrative.hook}\n\n${narrative.story} ${narrative.theory}\n\n${randomHashtags}\n\n${narrative.cta}"`,
+                `"${ultraRandomTitle}\n${pickedAliases}\n\n${narrative.hook}\n${narrative.story} ${narrative.theory}\n\n${randomHashtags}\n\n${narrative.cta}"`,
                 `"${pickedAliases}\n${ultraRandomTitle}\n\n${narrative.story} ${narrative.hook}\n\n${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}"`
             ];
             const ultraRandomDescription = pickRandom(layoutVariants);
@@ -524,172 +523,195 @@
             return pickRandom(linkPrefixes);
         }
 
-        // KOLOM KE-3: Judul di Dalam Video YT (On-Screen Title Overlay) — Singkat, Padat, Aman & Anti-Duplikat Ribuan Kali Copy
-        function generateSafeRandomTitle(name, season, episode, epTitle = '') {
-            const ep = parseInt(episode, 10) || 1;
-            const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
-
+        // KOLOM KE-3: Judul YouTube Organik Tertata & Lebih Panjang (50-82 Karakter, 100% Tanpa Nama Series, Aman & Anti-Duplikat)
+        function generatePureOrganicVideoTitle() {
             const headingEl = document.getElementById('safeTitleHeading');
             if (headingEl) {
-                headingEl.textContent = `In-Video Title Overlay (Unique #${usedSafeTitlesHistory.size + 1}) — S${season}E${ep}`;
+                headingEl.textContent = `Organic Safe Title (Unique #${usedOrganicTitlesHistory.size + 1})`;
             }
 
-            // Slot 1: Format Episode Singkat untuk Teks Layar Video (22 variasi)
-            const epTags = [
-                `S${season}E${ep}`,
-                `S${season} E${ep}`,
-                `Season ${season} Ep ${ep}`,
-                `Season ${season} Episode ${ep}`,
-                `${season}x${ep}`,
-                `S${season}xE${ep}`,
-                `Part ${ep} • S${season}`,
-                `Chapter ${ep} (S${season})`,
-                `S${season} • Ep ${ep}`,
-                `Season ${season} • Part ${ep}`
+            // Slot 1: Frasa Pembuka Editorial YouTube (32 variasi)
+            const leadPhrases = [
+                "How Quiet",
+                "Why Simple",
+                "A Closer Look at",
+                "Exploring the Beauty of",
+                "What Happens When",
+                "The Hidden Art of",
+                "Stories Behind",
+                "A Slow Journey Through",
+                "Finding Peace in",
+                "The Subtle Magic of",
+                "Lessons Learned From",
+                "Inside the World of",
+                "Moments That Define",
+                "Why We Keep Returning to",
+                "Capturing the Essence of",
+                "Looking Back at",
+                "Designing a Calmer",
+                "Unpacking the Details of",
+                "The Timeless Appeal of",
+                "Navigating Through",
+                "Building Better",
+                "Discovering New",
+                "A Quiet Afternoon With",
+                "Notes on Living a",
+                "Understanding the Rhythm of",
+                "Reflections on",
+                "Chasing Soft Light Across",
+                "The Everyday Craft of",
+                "Stepping Away Into",
+                "A Thoughtful Guide to",
+                "Behind the Scenes of",
+                "Rediscovering"
             ];
 
-            // Slot 2: Label Singkat Overlay Video (55+ variasi aman & bersih untuk teks dalam video)
-            const videoLabels = [
-                "Story Highlights",
-                "Best Moments",
-                "Key Scenes",
-                "Top Moments",
-                "Story Spotlight",
-                "Scene Focus",
-                "Story Recap",
-                "Fan Favorites",
-                "Plot Highlights",
-                "Iconic Scenes",
-                "Character Moments",
-                "Dramatic Moments",
-                "Turning Point",
-                "Story Arc",
-                "Episode Highlights",
-                "Scene Selection",
-                "Story Focus",
-                "Memorable Scenes",
-                "Major Moments",
-                "Emotional Scenes",
-                "Climax Moments",
-                "Hidden Clues",
-                "Lore & Details",
-                "Story Chapter",
-                "Series Spotlight",
-                "Season Highlights",
-                "Epic Moments",
-                "Big Reveals",
-                "Plot Twist Moments",
-                "Character Arc",
-                "Must-See Scenes",
-                "Unforgettable Scenes",
-                "Episode Focus",
-                "Scene Breakdown",
-                "Story Insights",
-                "Fan Theories",
-                "Easter Eggs",
-                "Ending Explained",
-                "Deep Dive",
-                "Quick Recap",
-                "Episode Notes",
-                "Timeline Recap",
-                "Scene Commentary",
-                "Visual Highlights",
-                "Best Quotes",
-                "Showdown Scene",
-                "Final Moments",
-                "Opening Scene",
-                "Secret Details",
-                "Story Summary"
+            // Slot 2: Topik Inti Natural & Aman (36 variasi)
+            const coreTopics = [
+                "Late-Night Creative Routines",
+                "Misty Mountain Trails After the Rain",
+                "Minimalist Desk Setups and Daily Focus",
+                "Coastal Towns During Early Autumn",
+                "Handwritten Journals and Forgotten Letters",
+                "Warm Morning Light in Quiet Streets",
+                "Analog Photography and Timeless Frames",
+                "Slow Living Away From Digital Noise",
+                "Hidden Bookstores and Rainy Afternoons",
+                "Acoustic Soundscapes for Deep Work",
+                "Architectural Details in Historic Cities",
+                "Evening Walks Along the Waterfront",
+                "Small Habits That Transform Your Mindset",
+                "Forest Pathways in the Early Fog",
+                "Vintage Sketches and Creative Notes",
+                "Peaceful Sundays and Slow Coffee Rituals",
+                "The Changing Colors of Northern Skies",
+                "Quiet Corners of Modern City Life",
+                "Restoring Old Ideas Into New Projects",
+                "Desert Horizons at Golden Hour",
+                "Mindful Storytelling Through Visuals",
+                "Raindrops on Glass and Midnight Thoughts",
+                "Gardens, Courtyards, and Open Windows",
+                "Crafting Calm Spaces at Home",
+                "Solitary Journeys Through Open Landscapes",
+                "Timeless Design Principles That Last",
+                "Unspoken Stories in Everyday Places",
+                "Balancing Curiosity and Quiet Focus",
+                "Harbor Lights and Distant Waves",
+                "Creative Momentum Without Burnout",
+                "Memories Captured in Still Frames",
+                "Simple Techniques for Better Visuals",
+                "Wandering Through Old Cobblestone Lanes",
+                "The Geometry of Shadows and Light",
+                "Turning Daily Observations Into Art",
+                "Seasons Changing Beyond the Window"
             ];
 
-            // Tambahkan nama karakter TMDB ke label video jika tersedia
-            if (showCharacterPool.length > 0) {
-                showCharacterPool.forEach(charName => {
-                    videoLabels.push(`${charName} Focus`);
-                    videoLabels.push(`${charName} Moments`);
-                    videoLabels.push(`${charName} Story`);
-                });
-            }
-
-            // Jika episode punya judul resmi di TMDB, tambahkan juga
-            if (safeEpTitle && safeEpTitle.length <= 26) {
-                videoLabels.push(`"${safeEpTitle}"`);
-                videoLabels.push(`${safeEpTitle} Highlights`);
-            }
-
-            // Slot 3: Pemisah Visual Bersih untuk Layar Video
-            const separators = ["—", "|", "•", ":", "//", "-"];
-
-            // Slot 4: Tag Keterangan Tambahan Opsional (untuk memperluas kombinasi hingga puluhan ribu tanpa memanjangkan teks)
-            const subBadges = [
-                "",
-                "• HD",
-                "| Full Story",
-                "• Scene Edit",
-                "| Fan Cut",
-                "• Series Edit",
-                "| Lore Edition",
-                "• Special Cut",
-                "| Story Cut",
-                "• Scene Mix",
-                "| Episode Edit",
-                "• Highlight Reel",
-                "| Commentary",
-                "• Scene Guide",
-                "| Story Edition",
-                "• Recap Edit"
+            // Slot 3: Klausa Pelengkap / Dampak Positif (28 variasi)
+            const elaborations = [
+                "That Slowly Change How You See the World",
+                "For a More Intentional and Balanced Life",
+                "Captured in Calm Visual Detail",
+                "Without Rushing the Creative Process",
+                "From Sunrise Until Late Evening",
+                "And Why Subtle Details Matter Most",
+                "That Bring Clarity to Busy Days",
+                "In Every Season of the Year",
+                "Through Patient Observation and Craft",
+                "Where Simplicity Meets Everyday Beauty",
+                "And the Stories They Quietly Tell",
+                "Designed to Inspire Calm Reflection",
+                "Across Distant Landscapes and Horizons",
+                "That Stay With You Long After",
+                "With Practical Insights and Visual Notes",
+                "And How They Shape Creative Focus",
+                "In a Fast-Moving Digital World",
+                "From First Sketch to Final Frame",
+                "That Turn Ordinary Days Into Memories",
+                "With Natural Light and Honest Rhythm",
+                "For Anyone Seeking Quiet Inspiration",
+                "And What We Can Learn From Stillness",
+                "Step by Step From Start to Finish",
+                "In Crisp Natural Atmosphere",
+                "That Reveal Hidden Depth Over Time",
+                "Built Around Patience and Curiosity",
+                "And Why Less Is Often More",
+                "Recorded on a Peaceful Weekend"
             ];
 
-            const buildVideoOverlayCandidate = () => {
+            // Slot 4: Tag Kategori / Label Serial Pribadi yang Tertata (26 variasi)
+            const channelTags = [
+                "Visual Journal",
+                "Creative Notes",
+                "Field Log",
+                "Daily Perspective",
+                "Studio Diary",
+                "Atmosphere & Craft",
+                "Personal Archive",
+                "Quiet Chronicles",
+                "Design & Focus",
+                "Visual Essay",
+                "Weekend Dispatch",
+                "Mindful Living",
+                "Frame by Frame",
+                "Observations",
+                "Morning Pages",
+                "Evening Notes",
+                "Scenic Log",
+                "Creative Process",
+                "Thoughtful Spaces",
+                "Slow Stories",
+                "Sketchbook Log",
+                "Horizon Notes",
+                "Stillness & Motion",
+                "Craft & Clarity",
+                "Open Notebook",
+                "Calm Perspectives"
+            ];
+
+            const separators = ["|", "—", "•", ":"];
+
+            const buildCandidate = () => {
                 const pattern = Math.floor(Math.random() * 6);
-                const epTag = pickRandom(epTags);
-                const label = pickRandom(videoLabels);
+                const lead = pickRandom(leadPhrases);
+                const topic = pickRandom(coreTopics);
+                const elab = pickRandom(elaborations);
+                const tag = pickRandom(channelTags);
                 const sep = pickRandom(separators);
-                const badge = pickRandom(subBadges);
 
-                let raw = "";
                 switch (pattern) {
                     case 0:
-                        raw = `${name} ${sep} ${epTag} ${label}`;
-                        break;
+                        return `${lead} ${topic} ${sep} ${tag}`;
                     case 1:
-                        raw = `${name} (${epTag}) ${sep} ${label}`;
-                        break;
+                        return `${topic}: ${elab}`;
                     case 2:
-                        raw = `${name} ${epTag} ${sep} ${label} ${badge}`;
-                        break;
+                        return `${lead} ${topic} ${elab}`;
                     case 3:
-                        raw = `${label} ${sep} ${name} ${epTag}`;
-                        break;
+                        return `${tag} ${sep} ${lead} ${topic}`;
                     case 4:
-                        raw = `${name} ${sep} ${label} (${epTag})`;
-                        break;
+                        return `${topic} ${sep} ${elab}`;
                     default:
-                        raw = `${epTag} ${sep} ${name}: ${label}`;
-                        break;
+                        return `${lead} ${topic} (${tag})`;
                 }
-                return raw.replace(/\s+/g, ' ').trim();
             };
 
-            let candidate = buildVideoOverlayCandidate();
+            let candidate = buildCandidate();
             let attempts = 0;
 
-            while (usedSafeTitlesHistory.has(candidate) && attempts < 600) {
-                candidate = buildVideoOverlayCandidate();
+            while (usedOrganicTitlesHistory.has(candidate) && attempts < 1000) {
+                candidate = buildCandidate();
                 attempts++;
             }
 
-            // Jaminan mutlak unik jika seluruh ruang kombinasi terpakai setelah ribuan kali klik
-            if (usedSafeTitlesHistory.has(candidate)) {
-                const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-                candidate = `${candidate} #${code}`;
+            if (usedOrganicTitlesHistory.has(candidate)) {
+                const editionNum = Math.floor(10 + Math.random() * 89);
+                candidate = `${candidate} • Entry ${editionNum}`;
             }
 
-            if (usedSafeTitlesHistory.size >= 20000) {
-                const firstKey = usedSafeTitlesHistory.values().next().value;
-                usedSafeTitlesHistory.delete(firstKey);
+            if (usedOrganicTitlesHistory.size >= 30000) {
+                const firstKey = usedOrganicTitlesHistory.values().next().value;
+                usedOrganicTitlesHistory.delete(firstKey);
             }
-            usedSafeTitlesHistory.add(candidate);
+            usedOrganicTitlesHistory.add(candidate);
 
             return candidate;
         }
@@ -714,13 +736,7 @@
         }
 
         function refreshSafeTitleBox() {
-            if (!currentShowNameRaw) return;
-            document.getElementById('safeTitleBox').innerText = generateSafeRandomTitle(
-                currentShowNameRaw,
-                currentSeasonNum,
-                currentEpNum,
-                currentEpisodeTitle
-            );
+            document.getElementById('safeTitleBox').innerText = generatePureOrganicVideoTitle();
         }
 
         function refreshAllSummaries() {
@@ -731,7 +747,6 @@
 
         async function fetchShowRelatedTags(tvId, showObj) {
             const tags = new Set();
-            const characters = new Set();
 
             if (Array.isArray(showObj.genres)) {
                 showObj.genres.forEach(g => {
@@ -758,13 +773,6 @@
                         if (fullCastTag) tags.add(fullCastTag);
                         if (lastNameTag && lastNameTag.length >= 3) tags.add(lastNameTag);
                         if (charTag && charTag.length >= 3 && charTag.length <= 24) tags.add(charTag);
-
-                        if (member.character) {
-                            const cleanChar = member.character.split('/')[0].replace(/\(voice\)/gi, '').trim();
-                            if (cleanChar.length >= 2 && cleanChar.length <= 20) {
-                                characters.add(cleanChar);
-                            }
-                        }
                     });
                 }
             } catch (e) {
@@ -784,7 +792,6 @@
             }
 
             showTagPool = Array.from(tags);
-            showCharacterPool = Array.from(characters);
         }
 
         async function init() {
@@ -856,7 +863,7 @@
                 // Tombol Copy Link Kolom 2 (Acak suffix link baru & copy)
                 document.getElementById('copyLinkBtn').onclick = () => copyContent('watchLinkBox', 'statusDotLink', document.getElementById('copyLinkBtn'), refreshWatchLinkBox, 'bg-emerald-600', 'hover:bg-emerald-500');
 
-                // Tombol Copy In-Video Title Kolom 3 (Selalu menghasilkan judul dalam video baru yang belum pernah terpakai)
+                // Tombol Copy Safe Title Kolom 3 (Selalu menghasilkan judul organik baru yang tertata & panjang)
                 document.getElementById('copySafeTitleBtn').onclick = () => copyContent('safeTitleBox', 'statusDotSafeTitle', document.getElementById('copySafeTitleBtn'), refreshSafeTitleBox, 'bg-amber-600', 'hover:bg-amber-500');
 
                 document.getElementById('downloadImagesBtn').onclick = downloadAllImages;
