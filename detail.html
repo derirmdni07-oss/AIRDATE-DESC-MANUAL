@@ -65,12 +65,12 @@
             user-select: text !important;
             background: #04070d;
             border: 1px solid rgba(16, 185, 129, 0.22);
-            padding: 0.6rem 0.75rem;
+            padding: 0.75rem 0.85rem;
             border-radius: 0.55rem;
             color: #34d399;
             font-family: 'JetBrains Mono', monospace;
-            line-height: 1.45;
-            font-size: 0.7rem;
+            line-height: 1.5;
+            font-size: 0.72rem;
             overflow-y: auto;
             white-space: pre-wrap;
             word-break: break-word;
@@ -163,57 +163,26 @@
             </div>
         </section>
 
-        <!-- Total 3 Kolom Output -->
-        <main class="w-full space-y-2.5">
-            <!-- Kolom 1: Title & Description Ultra Random (2 Tombol Copy: Judul Saja & Semua) -->
+        <!-- Hanya 1 Kolom Utama (10 Blok/Baris CSV ke Bawah) -->
+        <main class="w-full">
             <section class="glass-panel p-2.5 rounded-lg space-y-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5">
                         <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <h2 id="singleOutputTitle" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Title & Description (Ultra Random)</h2>
+                        <h2 id="singleOutputTitle" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Output CSV (10 Blok ke Bawah)</h2>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <button id="copyTitleOnlyBtn" title="Copy bagian atas/judul saja (sebelum koma)" class="bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
                             <i class="fa-solid fa-heading text-[10px]"></i>
                             <span>Copy Judul</span>
                         </button>
-                        <button id="copySummaryBtn" title="Acak ulang & copy semua teks" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
+                        <button id="copySummaryBtn" title="Acak ulang & copy semua 10 blok" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
                             <i class="fa-regular fa-copy text-[10px]"></i>
                             <span>Copy Semua</span>
                         </button>
                     </div>
                 </div>
-                <div id="summary" class="content-box h-[145px]">Initializing data...</div>
-            </section>
-
-            <!-- Kolom 2: Direct Watch Link (Random Suffix di Bagian Belakang Link) -->
-            <section class="glass-panel p-2.5 rounded-lg space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <span id="statusDotLink" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <h2 id="watchLinkTitle" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Direct Watch Link (Random Tail)</h2>
-                    </div>
-                    <button id="copyLinkBtn" class="bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
-                        <i class="fa-solid fa-link text-[10px]"></i>
-                        <span>Copy Link</span>
-                    </button>
-                </div>
-                <div id="watchLinkBox" class="content-box min-h-[44px] flex items-center text-sky-300 border-sky-500/25">Initializing watch link...</div>
-            </section>
-
-            <!-- Kolom 3: Pure Organic YT Title (Tertata, Lebih Panjang 50-82 Karakter, 100% Tanpa Nama Series & Anti-Duplikat) -->
-            <section class="glass-panel p-2.5 rounded-lg space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <span id="statusDotSafeTitle" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <h2 id="safeTitleHeading" class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Organic Safe Title (100% Non-Series & Unique)</h2>
-                    </div>
-                    <button id="copySafeTitleBtn" class="bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-medium px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm">
-                        <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
-                        <span>Copy Safe Title</span>
-                    </button>
-                </div>
-                <div id="safeTitleBox" class="content-box min-h-[48px] flex items-center text-amber-300 border-amber-500/25 font-medium tracking-normal">Initializing organic title...</div>
+                <div id="summary" class="content-box h-[300px]">Initializing data...</div>
             </section>
         </main>
     </div>
@@ -222,22 +191,28 @@
         const urlParams = new URLSearchParams(window.location.search);
         const showId = urlParams.get('id') || '92685'; 
         const TMDB_API_KEY = "22be462e6d3de1dbab03d1ca50847b5a";
+        const BATCH_BLOCK_COUNT = 10;
         
         let currentShowNameRaw = ""; 
+        let currentShowOverview = "";
+        let currentShowGenres = [];
+        let currentShowStudios = [];
+        let currentShowNetworks = [];
+        let currentShowCast = [];
         let currentSeasonNum = 1;
+        let currentSeasonEpisodeNumbers = [1];
         let currentEpNum = 1;
         let currentEpisodeTitle = "";
-        let currentGeneratedTitle = "";
+        let currentEpisodeOverview = "";
+        let currentGeneratedTitles = [];
         let currentSeasonEpisodes = [];
         let episodeTitleMap = {};
+        let episodeOverviewMap = {};
         let episodeStillMap = {};
         let episodeExtraImagesMap = {};
         let showTagPool = [];
         let backdropPool = []; 
         let currentActiveImages = [];
-
-        // Memori anti-duplikat untuk Kolom 3 (menjamin tidak pernah sama dalam ribuan kali copy)
-        const usedOrganicTitlesHistory = new Set();
 
         function getCustomStorageKey(tvId, seasonNum) {
             return `caritv_custom_eps_${tvId}_s${seasonNum}`;
@@ -267,18 +242,13 @@
         }
 
         function resetCopiedState() {
-            const boxes = [
-                { box: document.getElementById('summary'), dot: document.getElementById('statusDot') },
-                { box: document.getElementById('watchLinkBox'), dot: document.getElementById('statusDotLink') },
-                { box: document.getElementById('safeTitleBox'), dot: document.getElementById('statusDotSafeTitle') }
-            ];
-            boxes.forEach(({ box, dot }) => {
-                if (box) box.classList.remove('is-copied');
-                if (dot) {
-                    dot.classList.remove('bg-red-500');
-                    dot.classList.add('bg-emerald-400');
-                }
-            });
+            const box = document.getElementById('summary');
+            const dot = document.getElementById('statusDot');
+            if (box) box.classList.remove('is-copied');
+            if (dot) {
+                dot.classList.remove('bg-red-500');
+                dot.classList.add('bg-emerald-400');
+            }
         }
 
         function toCleanHashtag(raw) {
@@ -288,22 +258,12 @@
                 .trim();
         }
 
-        // Membuat token/parameter acak unik di bagian belakang URL
-        function generateRandomUrlSuffix(season, episode) {
-            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-            let randStr = '';
-            const len = Math.floor(Math.random() * 4) + 5;
-            for (let i = 0; i < len; i++) {
-                randStr += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            const paramKeys = ['ref', 'hdq', 'v', 'ep', 'src', 'stream', 'id', 'watch'];
-            const pickedKey = paramKeys[Math.floor(Math.random() * paramKeys.length)];
-            return `?${pickedKey}=s${season}e${episode}_${randStr}`;
-        }
-
-        function buildRandomWatchLink(tvId, season, episode) {
-            const suffix = generateRandomUrlSuffix(season, episode);
-            return `https://airdate.live/tv/${tvId}/${season}/${episode}${suffix}`;
+        function toUrlSlug(raw) {
+            return String(raw || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .trim();
         }
 
         function shuffleArray(arr) {
@@ -319,7 +279,35 @@
             return arr[Math.floor(Math.random() * arr.length)];
         }
 
-        // Generator Hashtag Panjang, Variatif & SEO-Rich (12 hingga 18 hashtag)
+        // Escape CSV aman standar RFC-4180 agar koma dan tanda kutip dalam field tidak merusak jumlah kolom
+        function csvEscape(value) {
+            const str = String(value ?? '').replace(/\r\n|\r/g, '\n');
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        // Link watch tetap berformat: https://airdate.live/tv/<id>/<season>/<episode>?... dengan query rapi dari tv, studios, network
+        function buildNeatRandomWatchLink(tvId, season, episode) {
+            const baseUrl = `https://airdate.live/tv/${tvId}/${season}/${episode}`;
+            const studioSlug = toUrlSlug(
+                currentShowStudios.length > 0 ? pickRandom(currentShowStudios) : currentShowNameRaw
+            ) || 'studios';
+            const networkSlug = toUrlSlug(
+                currentShowNetworks.length > 0 ? pickRandom(currentShowNetworks) : 'tv'
+            ) || 'network';
+            const showSlug = toUrlSlug(currentShowNameRaw) || 'tv-series';
+
+            const cleanPatterns = [
+                `${baseUrl}?tv=${showSlug}&studios=${studioSlug}&network=${networkSlug}`,
+                `${baseUrl}?studios=${studioSlug}&network=${networkSlug}&tv=s${season}e${episode}`,
+                `${baseUrl}?network=${networkSlug}&tv=${showSlug}&studios=${studioSlug}`,
+                `${baseUrl}?tv=s${season}e${episode}&studios=${studioSlug}&network=${networkSlug}`,
+                `${baseUrl}?studios=${studioSlug}&tv=hdq&network=${networkSlug}`
+            ];
+
+            return pickRandom(cleanPatterns);
+        }
+
+        // Generator Hashtag Banyak & Variatif: Series + Season Terpilih + Semua Episode (1..Akhir) + Genre + Studio + Cast
         function buildRichRandomHashtags(name, season, episode, epTitle) {
             const cleanTitle = toCleanHashtag(name);
             const cleanEpTitle = toCleanHashtag(epTitle);
@@ -327,20 +315,38 @@
 
             if (cleanTitle) {
                 candidates.add(`#${cleanTitle}`);
-                candidates.add(`#${cleanTitle}s${season}`);
-                candidates.add(`#${cleanTitle}season${season}`);
-                candidates.add(`#${cleanTitle}s${season}e${episode}`);
-                candidates.add(`#${cleanTitle}${season}x${episode}`);
-                candidates.add(`#${cleanTitle}season${season}episode${episode}`);
                 candidates.add(`#${cleanTitle}fullepisode`);
                 candidates.add(`#${cleanTitle}fullhd`);
                 candidates.add(`#${cleanTitle}hdq`);
-                candidates.add(`#${cleanTitle}episode${episode}`);
-                candidates.add(`#${cleanTitle}highlights`);
-                candidates.add(`#${cleanTitle}endingexplained`);
-                candidates.add(`#${cleanTitle}reactions`);
-                candidates.add(`#${cleanTitle}fans`);
                 candidates.add(`#${cleanTitle}series`);
+                candidates.add(`#${cleanTitle}highlights`);
+                candidates.add(`#${cleanTitle}fans`);
+                candidates.add(`#${cleanTitle}review`);
+                candidates.add(`#${cleanTitle}s${season}`);
+                candidates.add(`#${cleanTitle}season${season}`);
+                candidates.add(`#${cleanTitle}s${season}e${episode}`);
+                candidates.add(`#${cleanTitle}episode${episode}`);
+                candidates.add(`#${cleanTitle}${season}x${episode}`);
+            }
+
+            candidates.add(`#season${season}`);
+            candidates.add(`#s${season}`);
+            candidates.add(`#s${season}e${episode}`);
+            candidates.add(`#episode${episode}`);
+            candidates.add(`#ep${episode}`);
+            candidates.add(`#${season}x${episode}`);
+
+            const maxEp = Math.max(
+                parseInt(episode, 10) || 1,
+                ...(currentSeasonEpisodeNumbers || [1])
+            );
+            for (let i = 1; i <= maxEp; i++) {
+                candidates.add(`#s${season}e${i}`);
+                candidates.add(`#ep${i}`);
+                if (cleanTitle) {
+                    candidates.add(`#${cleanTitle}s${season}e${i}`);
+                    candidates.add(`#${cleanTitle}ep${i}`);
+                }
             }
 
             if (cleanEpTitle && cleanEpTitle.length >= 3 && cleanEpTitle.length <= 28) {
@@ -375,56 +381,60 @@
             generalSeoTags.forEach(tag => candidates.add(tag));
 
             const arr = shuffleArray(Array.from(candidates).filter(t => t.length > 2));
-            const targetCount = Math.min(arr.length, Math.floor(Math.random() * 7) + 12);
+            const targetCount = Math.min(arr.length, Math.floor(Math.random() * 8) + 16);
             return arr.slice(0, targetCount).join(' ');
         }
 
-        // Generator Paragraf Deskripsi Panjang, Sinematik, & Super Random
-        function buildRichNarrativeBlocks(name, season, ep, epTitle = '') {
+        // Generator Paragraf Deskripsi Panjang, Kaya Detail ID TV & Mengandung Nama Series
+        function buildRichNarrativeBlocks(name, season, ep, epTitle = '', epOverview = '') {
             const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
+            const safeEpOverview = epOverview ? epOverview.replace(/["\r\n]+/g, ' ').trim() : '';
+            const safeShowOverview = currentShowOverview ? currentShowOverview.replace(/["\r\n]+/g, ' ').trim() : '';
+
+            const genreText = currentShowGenres.length > 0
+                ? shuffleArray(currentShowGenres).slice(0, 3).join(', ')
+                : 'drama & adventure';
+
+            const studioSource = [...new Set([...currentShowStudios, ...currentShowNetworks])];
+            const studioText = studioSource.length > 0
+                ? shuffleArray(studioSource).slice(0, 2).join(' & ')
+                : name;
+
+            const castText = currentShowCast.length > 0
+                ? shuffleArray(currentShowCast).slice(0, 4).join(', ')
+                : 'the main cast';
 
             const hookPool = [
-                `Experience the complete story, top unforgettable highlights, and best moments of ${name} Season ${season} Episode ${ep} Full Episode in crisp HDQ quality!`,
-                `Everything you love about ${name} S${season}E${ep} Full HD — from jaw-dropping plot twists and emotional turning points to the biggest character moments of the season.`,
-                `Welcome back! Today we are diving into the thrilling story highlights, pivotal scenes, and emotional moments of ${name} Season ${season} Episode ${ep}.`,
-                `Did you catch every hidden detail, subtle foreshadowing, and Easter egg in ${name} ${season}x${ep}? Join us as we explore the best scenes and ending explained.`,
-                `Get fully caught up with the most intense moments, major storyline developments, and standout scenes of ${name} Season ${season} Episode ${ep} Full HD.`,
-                `From the opening scene to that unforgettable final frame, ${name} S${season}E${ep} delivered nonstop tension, heart, and surprises — let's explore every single moment!`,
-                `Here is your complete episode spotlight, key story moments, and biggest takeaways from ${name} Season ${season} Episode ${ep} in ultra-clear HDQ.`,
-                `We're revisiting the most talked-about scenes, emotional confrontations, and shocking storyline shifts in ${name} S${season}xE${ep} Full Episode.`,
-                `Missed a crucial moment in ${name} Season ${season} Episode ${ep}? Check out the full highlights, memorable dialogue, and story progression right here.`,
-                `Discovering the biggest reveals, standout performances, character arcs, and what comes next after ${name} S${season}E${ep} Full HD!`,
-                `Step inside the world of ${name} once again as we experience every major twist, dramatic showdown, and pivotal dialogue in Season ${season} Episode ${ep}.`,
-                `Whether you just finished watching or want a complete refresher, this full episode spotlight covers everything that made ${name} S${season} E${ep} an absolute standout.`
+                `Experience ${name} Season ${season} Episode ${ep} Full Episode in crisp HDQ quality, packed with unforgettable ${name} highlights and major turning points!`,
+                `Everything you love about ${name} S${season}E${ep} Full HD — featuring standout moments from ${castText} and the signature energy of ${name}.`,
+                `Welcome back! Dive into the thrilling ${genreText} story of ${name} Season ${season} Episode ${ep}, brought to life by ${studioText}.`,
+                `Did you catch every hidden detail in ${name} ${season}x${ep}? Join us as we explore the best scenes, lore, and emotional beats of ${name}.`,
+                `Get caught up with the most intense moments, plot shifts, and standout scenes of ${name} Season ${season} Episode ${ep} Full HD.`,
+                `From the opening scene to the final moment, ${name} S${season}E${ep} delivers nonstop excitement for every ${name} fan!`
             ];
 
             const storyAnalysisPool = [
-                safeEpTitle
-                    ? `In "${safeEpTitle}" (Season ${season} Episode ${ep}), the stakes reach an all-time high as long-awaited truths come to light and every decision carries lasting consequences for the entire cast.`
-                    : `In Season ${season} Episode ${ep}, the narrative momentum accelerates dramatically, pushing every character to their limits as unexpected alliances and betrayals reshape the story.`,
-                `We take a closer look at how this installment builds upon earlier storylines in Season ${season}, highlighting character motivations, emotional turning points, and the hidden clues planted throughout the episode.`,
-                `From high-stakes confrontations to quiet, character-defining moments, ${name} S${season}E${ep} balances intense drama with clever storytelling that rewards longtime viewers.`,
-                `This chapter showcases sharp dialogue, rich visual storytelling, and pivotal plot shifts that set the stage for what promises to be an explosive continuation of ${name}.`,
-                `Packed with memorable interactions, shocking revelations, and edge-of-your-seat pacing, Season ${season} Episode ${ep} proves once again why ${name} remains one of the most compelling series to watch.`,
-                `Every sequence of events, major character choice, and subtle background detail comes together seamlessly in ${name} S${season}E${ep} Full Episode HD.`
+                safeEpOverview
+                    ? `In ${name} Season ${season} Episode ${ep}${safeEpTitle ? ` ("${safeEpTitle}")` : ''}: ${safeEpOverview}`
+                    : (safeEpTitle
+                        ? `In "${safeEpTitle}" (${name} Season ${season} Episode ${ep}), ${castText} drive the story forward with high stakes and memorable moments across ${name}.`
+                        : `In ${name} Season ${season} Episode ${ep}, the ${genreText} storyline escalates as ${castText} face pivotal choices in the world of ${name}.`),
+                safeShowOverview
+                    ? `Rooted in the core premise of ${name} — ${safeShowOverview.slice(0, 190)}${safeShowOverview.length > 190 ? '...' : ''} — Season ${season} Episode ${ep} adds fresh depth to ${name}.`
+                    : `Produced with the ${genreText} touch of ${studioText}, ${name} S${season}E${ep} highlights character growth and strong narrative momentum.`,
+                `Featuring ${castText}, this installment of ${name} blends ${genreText} elements with sharp pacing that keeps viewers hooked from start to finish.`
             ];
 
             const fanTheoryPool = [
-                `Plus, fans are buzzing with theories, unanswered questions, and predictions for where the storyline is headed next after this monumental chapter.`,
-                `Community reactions have been massive around the hidden connections to past episodes and what this ending truly means for the future of ${name}.`,
-                `Along the way, subtle Easter eggs, thematic parallels, and critical turning points make Season ${season} Episode ${ep} worth watching again and again.`,
-                `All the dots connect between Season ${season}'s overarching mysteries and the major clues revealed in Episode ${ep}.`,
-                `Viewers everywhere are debating the most shocking moments and how this episode changes everything moving forward for ${name}.`,
-                `From subtle hints in early scenes to the dramatic final moments, every detail has fans talking about ${name} S${season}E${ep}.`
+                `Fans of ${name} are sharing theories, reactions, and predictions for what comes next after Season ${season} Episode ${ep} (${studioText} / ${genreText}).`,
+                `Every clue and character interaction in ${name} S${season}E${ep} gives viewers plenty to talk about across the entire ${name} community.`,
+                `With ${castText} leading the action, ${name} Season ${season} Episode ${ep} leaves exciting questions for the rest of Season ${season}.`
             ];
 
             const ctaPool = [
-                `If you love ${name} Season ${season} Episode ${ep}, make sure to smash that LIKE button, SUBSCRIBE to the channel with notifications turned ON, and drop a comment below telling us which scene shocked you the most!`,
-                `What was your favorite moment or biggest surprise in ${name} S${season}E${ep}? Share your thoughts, ratings, and theories in the comments below, hit LIKE to support the channel, and SUBSCRIBE so you never miss future updates!`,
-                `Big fan of ${name}? Don't forget to LIKE this video, leave a comment with your honest reaction to Season ${season} Episode ${ep}, and SUBSCRIBE for more weekly highlights, story spotlights, and ending explanations!`,
-                `Join the fan conversation in the comments section! Tell us your favorite character moment from S${season}E${ep}, hit the LIKE button if you enjoyed the video, and SUBSCRIBE for full coverage of ${name}!`,
-                `Help us grow the community by hitting LIKE, sharing this video with fellow ${name} fans, and SUBSCRIBING with the bell icon so you stay updated on every new episode highlight!`,
-                `We'd love to hear your take on ${name} Season ${season} Episode ${ep}! Drop your favorite quote or biggest plot twist in the comments, smash LIKE, and SUBSCRIBE for more series content!`
+                `If you love ${name} Season ${season} Episode ${ep}, hit LIKE, SUBSCRIBE with notifications ON, and comment which ${name} scene shocked you most!`,
+                `What was your favorite moment in ${name} S${season}E${ep} with ${castText}? Drop a comment below, smash LIKE, and SUBSCRIBE for more ${name} updates!`,
+                `Big fan of ${name} (${genreText})? Like this video, share your thoughts on Season ${season} Episode ${ep}, and SUBSCRIBE so you never miss a highlight!`
             ];
 
             return {
@@ -435,18 +445,13 @@
             };
         }
 
-        // KOLOM KE-1: Title Upload YT (Full Episode / Full HD / HDQ) + Description Lengkap
-        function generateUltraRandomColumn1(name, season, episode, epTitle = '') {
-            const ep = parseInt(episode, 10) || 1;
-
-            const headingEl = document.getElementById('singleOutputTitle');
-            if (headingEl) {
-                headingEl.textContent = `Title & Description — S${season}E${ep}`;
-            }
-
+        // Membuat 1 blok CSV lengkap (8 field: Title, Description, 5 Thumb Paths, Watch Link)
+        function buildSingleCsvBlock(name, season, ep, epTitle = '', epOverview = '') {
+            const cleanTitleSlug = toCleanHashtag(name);
             const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
 
             const titleVariants = [
+                `${name} Season ${season} Episode ${ep} Full Episode`,
                 `${name} Season ${season} Episode ${ep} Full Episode`,
                 `${name} Season ${season} Episode ${ep} -(HD)`,
                 `${name} Season ${season} Episode ${ep} Full Episode HD`,
@@ -454,266 +459,78 @@
                 `${name} Season ${season} Episode ${ep} HDQ`,
                 `${name} ; Season ${season} Episode ${ep} HD`,
                 `${name} ; Season ${season} Episode ${ep} - Full Episode`,
-                `${name} ; Season ${season} Episode ${ep} Full HDQ`,
-                `${name} S${season} E${ep} Full Episode | Full HD`,
-                `${name} Season ${season} Ep ${ep} - Full Episode HDQ`,
-                `${name} S${season}xE${ep} Full Episode (1080p HDQ)`,
+                `${name} Season${season} E${ep} Full Episode | Full HD`,
+                `${name} Season ${season} Episode ${ep} - Full Episode `,
+                `${name} S${season}xEpisode${ep} Full Episode`,
                 `${name} ${season}x${ep} | Season ${season} Episode ${ep} Full HD`,
-                `${name} — Season ${season} Episode ${ep} Full Episode`,
-                `${name} S${season}E${ep} Full Episode HDQ`,
-                `${name} Season ${season} Episode ${ep} (Full HD)`,
-                `[HDQ] ${name} Season ${season} Episode ${ep} Full Episode`
+                `${name} Season ${season} Episode ${ep} Full Episode`
             ];
-            if (safeEpTitle && safeEpTitle.length <= 22) {
-                titleVariants.push(`${name} S${season}E${ep} "${safeEpTitle}" Full HD`);
+            if (safeEpTitle && safeEpTitle.length <= 24) {
+                titleVariants.push(`${name} S${season}E${ep} ${safeEpTitle} Full HD`);
             }
             const ultraRandomTitle = pickRandom(titleVariants).replace(/,/g, '');
-            currentGeneratedTitle = ultraRandomTitle;
 
             const aliasPool = shuffleArray([
-                `${name} ${season}x${ep}`,
                 `${name} S${season}E${ep} Full Episode`,
-                `${name} S${season} E${ep}`,
-                `${name} S${season}xE${ep}`,
-                `${name} Season ${season} Episode ${ep} Full Episode`,
-                `${name} Season ${season} Episode ${ep} Full HD`,
-                `${name} Season ${season} Episode ${ep} HDQ`,
-                `${name} S${season}E${ep} Full HD 1080p`,
-                `${name} S${season} E${ep} Full Episode HDQ`,
-                `${name} Season ${season} Ep ${ep} Full Episode`,
-                `${name} ${season}x${ep} Full Episode HD`,
-                `${name} S${season}xE${ep} Complete Full Episode`,
                 `Watch ${name} Season ${season} Episode ${ep} Full HD`,
-                `${name} Season ${season} Episode ${ep} Official Full Episode`
+                `${name} ${season}x${ep} Full Episode HD`,
+                `${name} Season ${season} Episode ${ep} Full HD`,
+                `${name} S${season}xE${ep}`,
+                `${name} Season ${season} Ep ${ep} Full Episode`,
+                `${name} S${season} E${ep} Full Episode HDQ`,
+                `${name} S${season} E${ep}`,
+                `${name} S${season}E${ep} Full Episode HDQ`
             ]);
             const pickedAliases = aliasPool.slice(0, Math.floor(Math.random() * 4) + 6).join('\n');
 
-            const narrative = buildRichNarrativeBlocks(name, season, ep, epTitle);
+            const narrative = buildRichNarrativeBlocks(name, season, ep, epTitle, epOverview);
             const randomHashtags = buildRichRandomHashtags(name, season, ep, epTitle);
 
             const layoutVariants = [
-                `"${ultraRandomTitle}\n${pickedAliases}\n\n${narrative.hook} ${narrative.story}\n\n${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}"`,
-                `"${pickedAliases}\n\n${ultraRandomTitle}\n\n${narrative.hook}\n${narrative.story} ${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}"`,
-                `"${ultraRandomTitle}\n${pickedAliases}\n\n${narrative.hook}\n${narrative.story} ${narrative.theory}\n\n${randomHashtags}\n\n${narrative.cta}"`,
-                `"${pickedAliases}\n${ultraRandomTitle}\n\n${narrative.story} ${narrative.hook}\n\n${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}"`
+                `${pickedAliases}\n\n${ultraRandomTitle}\n\n${narrative.story}\n\n${narrative.hook} ${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}`,
+                `${ultraRandomTitle}\n${pickedAliases}\n\n${narrative.hook} ${narrative.story}\n\n${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}`,
+                `${pickedAliases}\n\n${ultraRandomTitle}\n\n${narrative.hook}\n${narrative.story} ${narrative.theory}\n\n${randomHashtags}\n\n${narrative.cta}`
             ];
             const ultraRandomDescription = pickRandom(layoutVariants);
 
-            return `${ultraRandomTitle},${ultraRandomDescription}`;
-        }
+            const thumbPaths = [1, 2, 3, 4, 5]
+                .map(i => `C:\\Users\\Administrator\\Desktop\\thumb\\${cleanTitleSlug}_s${season}e${ep}_${i}.jpg`);
 
-        // KOLOM KE-2: Direct Watch Link dengan Suffix Acak di Bagian Belakang Link
-        function generateWatchLinkText(name, season, episode) {
-            const ep = parseInt(episode, 10) || 1;
-            const watchLink = buildRandomWatchLink(showId, season, ep);
+            const randomWatchUrl = buildNeatRandomWatchLink(showId, season, ep);
+            const watchFooter = `Watch ${name} S${season} E${ep} Full Ep: ${randomWatchUrl}`;
 
-            const headingEl = document.getElementById('watchLinkTitle');
-            if (headingEl) {
-                headingEl.textContent = `Direct Watch Link (Random) — S${season}E${ep}`;
-            }
-
-            const linkPrefixes = [
-                `Watch ${name} S${season} E${ep} Full Ep: ${watchLink}`,
-                `Watch ${name} Season ${season} Episode ${ep} Full HD: ${watchLink}`,
-                `Stream ${name} S${season}E${ep} Full Episode HDQ: ${watchLink}`,
-                `Full Episode ${name} ${season}x${ep} HD: ${watchLink}`,
-                `Watch ${name} S${season}xE${ep} Complete Ep: ${watchLink}`
+            const rowFields = [
+                csvEscape(ultraRandomTitle),
+                csvEscape(ultraRandomDescription),
+                ...thumbPaths.map(p => csvEscape(p)),
+                csvEscape(watchFooter)
             ];
 
-            return pickRandom(linkPrefixes);
-        }
-
-        // KOLOM KE-3: Judul YouTube Organik Tertata & Lebih Panjang (50-82 Karakter, 100% Tanpa Nama Series, Aman & Anti-Duplikat)
-        function generatePureOrganicVideoTitle() {
-            const headingEl = document.getElementById('safeTitleHeading');
-            if (headingEl) {
-                headingEl.textContent = `Organic Safe Title (Unique #${usedOrganicTitlesHistory.size + 1})`;
-            }
-
-            // Slot 1: Frasa Pembuka Editorial YouTube (32 variasi)
-            const leadPhrases = [
-                "How Quiet",
-                "Why Simple",
-                "A Closer Look at",
-                "Exploring the Beauty of",
-                "What Happens When",
-                "The Hidden Art of",
-                "Stories Behind",
-                "A Slow Journey Through",
-                "Finding Peace in",
-                "The Subtle Magic of",
-                "Lessons Learned From",
-                "Inside the World of",
-                "Moments That Define",
-                "Why We Keep Returning to",
-                "Capturing the Essence of",
-                "Looking Back at",
-                "Designing a Calmer",
-                "Unpacking the Details of",
-                "The Timeless Appeal of",
-                "Navigating Through",
-                "Building Better",
-                "Discovering New",
-                "A Quiet Afternoon With",
-                "Notes on Living a",
-                "Understanding the Rhythm of",
-                "Reflections on",
-                "Chasing Soft Light Across",
-                "The Everyday Craft of",
-                "Stepping Away Into",
-                "A Thoughtful Guide to",
-                "Behind the Scenes of",
-                "Rediscovering"
-            ];
-
-            // Slot 2: Topik Inti Natural & Aman (36 variasi)
-            const coreTopics = [
-                "Late-Night Creative Routines",
-                "Misty Mountain Trails After the Rain",
-                "Minimalist Desk Setups and Daily Focus",
-                "Coastal Towns During Early Autumn",
-                "Handwritten Journals and Forgotten Letters",
-                "Warm Morning Light in Quiet Streets",
-                "Analog Photography and Timeless Frames",
-                "Slow Living Away From Digital Noise",
-                "Hidden Bookstores and Rainy Afternoons",
-                "Acoustic Soundscapes for Deep Work",
-                "Architectural Details in Historic Cities",
-                "Evening Walks Along the Waterfront",
-                "Small Habits That Transform Your Mindset",
-                "Forest Pathways in the Early Fog",
-                "Vintage Sketches and Creative Notes",
-                "Peaceful Sundays and Slow Coffee Rituals",
-                "The Changing Colors of Northern Skies",
-                "Quiet Corners of Modern City Life",
-                "Restoring Old Ideas Into New Projects",
-                "Desert Horizons at Golden Hour",
-                "Mindful Storytelling Through Visuals",
-                "Raindrops on Glass and Midnight Thoughts",
-                "Gardens, Courtyards, and Open Windows",
-                "Crafting Calm Spaces at Home",
-                "Solitary Journeys Through Open Landscapes",
-                "Timeless Design Principles That Last",
-                "Unspoken Stories in Everyday Places",
-                "Balancing Curiosity and Quiet Focus",
-                "Harbor Lights and Distant Waves",
-                "Creative Momentum Without Burnout",
-                "Memories Captured in Still Frames",
-                "Simple Techniques for Better Visuals",
-                "Wandering Through Old Cobblestone Lanes",
-                "The Geometry of Shadows and Light",
-                "Turning Daily Observations Into Art",
-                "Seasons Changing Beyond the Window"
-            ];
-
-            // Slot 3: Klausa Pelengkap / Dampak Positif (28 variasi)
-            const elaborations = [
-                "That Slowly Change How You See the World",
-                "For a More Intentional and Balanced Life",
-                "Captured in Calm Visual Detail",
-                "Without Rushing the Creative Process",
-                "From Sunrise Until Late Evening",
-                "And Why Subtle Details Matter Most",
-                "That Bring Clarity to Busy Days",
-                "In Every Season of the Year",
-                "Through Patient Observation and Craft",
-                "Where Simplicity Meets Everyday Beauty",
-                "And the Stories They Quietly Tell",
-                "Designed to Inspire Calm Reflection",
-                "Across Distant Landscapes and Horizons",
-                "That Stay With You Long After",
-                "With Practical Insights and Visual Notes",
-                "And How They Shape Creative Focus",
-                "In a Fast-Moving Digital World",
-                "From First Sketch to Final Frame",
-                "That Turn Ordinary Days Into Memories",
-                "With Natural Light and Honest Rhythm",
-                "For Anyone Seeking Quiet Inspiration",
-                "And What We Can Learn From Stillness",
-                "Step by Step From Start to Finish",
-                "In Crisp Natural Atmosphere",
-                "That Reveal Hidden Depth Over Time",
-                "Built Around Patience and Curiosity",
-                "And Why Less Is Often More",
-                "Recorded on a Peaceful Weekend"
-            ];
-
-            // Slot 4: Tag Kategori / Label Serial Pribadi yang Tertata (26 variasi)
-            const channelTags = [
-                "Visual Journal",
-                "Creative Notes",
-                "Field Log",
-                "Daily Perspective",
-                "Studio Diary",
-                "Atmosphere & Craft",
-                "Personal Archive",
-                "Quiet Chronicles",
-                "Design & Focus",
-                "Visual Essay",
-                "Weekend Dispatch",
-                "Mindful Living",
-                "Frame by Frame",
-                "Observations",
-                "Morning Pages",
-                "Evening Notes",
-                "Scenic Log",
-                "Creative Process",
-                "Thoughtful Spaces",
-                "Slow Stories",
-                "Sketchbook Log",
-                "Horizon Notes",
-                "Stillness & Motion",
-                "Craft & Clarity",
-                "Open Notebook",
-                "Calm Perspectives"
-            ];
-
-            const separators = ["|", "—", "•", ":"];
-
-            const buildCandidate = () => {
-                const pattern = Math.floor(Math.random() * 6);
-                const lead = pickRandom(leadPhrases);
-                const topic = pickRandom(coreTopics);
-                const elab = pickRandom(elaborations);
-                const tag = pickRandom(channelTags);
-                const sep = pickRandom(separators);
-
-                switch (pattern) {
-                    case 0:
-                        return `${lead} ${topic} ${sep} ${tag}`;
-                    case 1:
-                        return `${topic}: ${elab}`;
-                    case 2:
-                        return `${lead} ${topic} ${elab}`;
-                    case 3:
-                        return `${tag} ${sep} ${lead} ${topic}`;
-                    case 4:
-                        return `${topic} ${sep} ${elab}`;
-                    default:
-                        return `${lead} ${topic} (${tag})`;
-                }
+            return {
+                title: ultraRandomTitle,
+                line: rowFields.join(',')
             };
+        }
 
-            let candidate = buildCandidate();
-            let attempts = 0;
+        // KOLOM TUNGGAL: Menghasilkan langsung 10 blok ke bawah
+        function generateUltraRandomColumn1(name, season, episode, epTitle = '', epOverview = '') {
+            const ep = parseInt(episode, 10) || 1;
 
-            while (usedOrganicTitlesHistory.has(candidate) && attempts < 1000) {
-                candidate = buildCandidate();
-                attempts++;
+            const headingEl = document.getElementById('singleOutputTitle');
+            if (headingEl) {
+                headingEl.textContent = `Output CSV (${BATCH_BLOCK_COUNT} Blok) — ${name} S${season}E${ep}`;
             }
 
-            if (usedOrganicTitlesHistory.has(candidate)) {
-                const editionNum = Math.floor(10 + Math.random() * 89);
-                candidate = `${candidate} • Entry ${editionNum}`;
+            currentGeneratedTitles = [];
+            const lines = [];
+
+            for (let b = 0; b < BATCH_BLOCK_COUNT; b++) {
+                const built = buildSingleCsvBlock(name, season, ep, epTitle, epOverview);
+                currentGeneratedTitles.push(built.title);
+                lines.push(built.line);
             }
 
-            if (usedOrganicTitlesHistory.size >= 30000) {
-                const firstKey = usedOrganicTitlesHistory.values().next().value;
-                usedOrganicTitlesHistory.delete(firstKey);
-            }
-            usedOrganicTitlesHistory.add(candidate);
-
-            return candidate;
+            return lines.join('\n');
         }
 
         function refreshSingleSummary() {
@@ -722,34 +539,22 @@
                 currentShowNameRaw,
                 currentSeasonNum,
                 currentEpNum,
-                currentEpisodeTitle
+                currentEpisodeTitle,
+                currentEpisodeOverview
             );
-        }
-
-        function refreshWatchLinkBox() {
-            if (!currentShowNameRaw) return;
-            document.getElementById('watchLinkBox').innerText = generateWatchLinkText(
-                currentShowNameRaw,
-                currentSeasonNum,
-                currentEpNum
-            );
-        }
-
-        function refreshSafeTitleBox() {
-            document.getElementById('safeTitleBox').innerText = generatePureOrganicVideoTitle();
-        }
-
-        function refreshAllSummaries() {
-            refreshSingleSummary();
-            refreshWatchLinkBox();
-            refreshSafeTitleBox();
         }
 
         async function fetchShowRelatedTags(tvId, showObj) {
             const tags = new Set();
+            currentShowOverview = showObj.overview || "";
+            currentShowGenres = [];
+            currentShowStudios = [];
+            currentShowNetworks = [];
+            currentShowCast = [];
 
             if (Array.isArray(showObj.genres)) {
                 showObj.genres.forEach(g => {
+                    if (g.name) currentShowGenres.push(g.name);
                     const t = toCleanHashtag(g.name);
                     if (t) tags.add(t);
                 });
@@ -757,7 +562,18 @@
 
             if (Array.isArray(showObj.networks)) {
                 showObj.networks.forEach(n => {
+                    if (n.name) currentShowNetworks.push(n.name);
                     const t = toCleanHashtag(n.name);
+                    if (t) tags.add(t);
+                });
+            }
+
+            if (Array.isArray(showObj.production_companies)) {
+                showObj.production_companies.slice(0, 4).forEach(pc => {
+                    if (pc.name && !currentShowStudios.includes(pc.name)) {
+                        currentShowStudios.push(pc.name);
+                    }
+                    const t = toCleanHashtag(pc.name);
                     if (t) tags.add(t);
                 });
             }
@@ -767,6 +583,7 @@
                 const creditsData = await creditsRes.json();
                 if (Array.isArray(creditsData.cast)) {
                     creditsData.cast.slice(0, 8).forEach(member => {
+                        if (member.name) currentShowCast.push(member.name);
                         const fullCastTag = toCleanHashtag(member.name);
                         const lastNameTag = toCleanHashtag((member.name || '').split(' ').slice(-1)[0]);
                         const charTag = toCleanHashtag(member.character);
@@ -849,22 +666,18 @@
 
                 await loadEpisodes(showId, currentSeasonNum, targetEpisode);
 
-                // Tombol Copy Judul Saja (Bagian atas sebelum tanda koma ',')
                 document.getElementById('copyTitleOnlyBtn').onclick = () => {
-                    const rawText = document.getElementById('summary').innerText;
-                    const commaIndex = rawText.indexOf(',');
-                    const titleOnly = commaIndex !== -1 ? rawText.slice(0, commaIndex).trim() : (currentGeneratedTitle || rawText.trim());
-                    copyDirectText(titleOnly, 'summary', 'statusDot', document.getElementById('copyTitleOnlyBtn'), 'bg-indigo-600', 'hover:bg-indigo-500');
+                    const titleText = currentGeneratedTitles.length > 0
+                        ? currentGeneratedTitles[0]
+                        : (() => {
+                            const rawText = document.getElementById('summary').innerText;
+                            const commaIndex = rawText.indexOf(',');
+                            return commaIndex !== -1 ? rawText.slice(0, commaIndex).replace(/^"+|"+$/g, '').trim() : rawText.trim();
+                        })();
+                    copyDirectText(titleText, 'summary', 'statusDot', document.getElementById('copyTitleOnlyBtn'), 'bg-indigo-600', 'hover:bg-indigo-500');
                 };
 
-                // Tombol Copy Semua (Acak ulang & copy keseluruhan isi kolom 1)
                 document.getElementById('copySummaryBtn').onclick = () => copyContent('summary', 'statusDot', document.getElementById('copySummaryBtn'), refreshSingleSummary, 'bg-blue-600', 'hover:bg-blue-500');
-
-                // Tombol Copy Link Kolom 2 (Acak suffix link baru & copy)
-                document.getElementById('copyLinkBtn').onclick = () => copyContent('watchLinkBox', 'statusDotLink', document.getElementById('copyLinkBtn'), refreshWatchLinkBox, 'bg-emerald-600', 'hover:bg-emerald-500');
-
-                // Tombol Copy Safe Title Kolom 3 (Selalu menghasilkan judul organik baru yang tertata & panjang)
-                document.getElementById('copySafeTitleBtn').onclick = () => copyContent('safeTitleBox', 'statusDotSafeTitle', document.getElementById('copySafeTitleBtn'), refreshSafeTitleBox, 'bg-amber-600', 'hover:bg-amber-500');
 
                 document.getElementById('downloadImagesBtn').onclick = downloadAllImages;
                 document.getElementById('bodyTag').classList.remove('opacity-0');
@@ -886,12 +699,15 @@
                 currentSeasonEpisodes.push({
                     episode_number: epNum,
                     name: "",
+                    overview: "",
                     air_date: "Custom",
                     still_path: "",
                     isCustom: true
                 });
                 currentSeasonEpisodes.sort((a, b) => a.episode_number - b.episode_number);
+                currentSeasonEpisodeNumbers = currentSeasonEpisodes.map(e => e.episode_number);
                 episodeTitleMap[epNum] = "";
+                episodeOverviewMap[epNum] = "";
                 episodeStillMap[epNum] = "";
 
                 const newOption = document.createElement('option');
@@ -1129,6 +945,7 @@
                         mergedMap.set(num, {
                             episode_number: num,
                             name: "",
+                            overview: "",
                             air_date: "Custom",
                             still_path: "",
                             isCustom: true
@@ -1137,19 +954,22 @@
                 });
 
                 currentSeasonEpisodes = Array.from(mergedMap.values()).sort((a, b) => a.episode_number - b.episode_number);
+                currentSeasonEpisodeNumbers = currentSeasonEpisodes.map(e => e.episode_number);
                 episodeTitleMap = {};
+                episodeOverviewMap = {};
                 episodeStillMap = {};
                 episodeExtraImagesMap = {};
 
                 epSelect.onchange = async (e) => {
                     currentEpNum = e.target.value;
                     currentEpisodeTitle = episodeTitleMap[currentEpNum] || "";
+                    currentEpisodeOverview = episodeOverviewMap[currentEpNum] || "";
                     const selectedOpt = epSelect.options[epSelect.selectedIndex];
                     if (customBadge) {
                         customBadge.classList.toggle('hidden', !(selectedOpt && selectedOpt.dataset.custom === "true"));
                     }
                     resetCopiedState();
-                    refreshAllSummaries();
+                    refreshSingleSummary();
                     await shuffleAndDisplayImages();
                 };
 
@@ -1158,6 +978,7 @@
 
                     currentSeasonEpisodes.forEach((e, idx) => {
                         episodeTitleMap[e.episode_number] = e.name || "";
+                        episodeOverviewMap[e.episode_number] = e.overview || "";
                         episodeStillMap[e.episode_number] = e.still_path || "";
                         const option = document.createElement('option');
                         option.value = e.episode_number;
