@@ -281,6 +281,16 @@
                 .trim();
         }
 
+        // Membersihkan tanda baca ganda atau koma berlebih agar narasi dan judul rapi
+        function sanitizePunctuation(raw) {
+            return String(raw || '')
+                .replace(/[\r\n]+/g, ' ')
+                .replace(/["'“”‘’]+/g, '')
+                .replace(/\s*,\s*/g, ' and ')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
         function shuffleArray(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -311,13 +321,13 @@
             return shuffleArray(list);
         }
 
-        // Escape CSV aman standar RFC-4180 agar koma dan tanda kutip dalam field tidak merusak jumlah kolom
+        // Escape CSV aman standar RFC-4180 agar koma dan baris baru di dalam field tidak memecah kolom
         function csvEscape(value) {
             const str = String(value ?? '').replace(/\r\n|\r/g, '\n');
             return `"${str.replace(/"/g, '""')}"`;
         }
 
-        // Link watch menggunakan domain terpilih (usaflix.online / airdate.live) + /tv/<id>/<season>/<episode> + query acak
+        // Link watch menggunakan domain terpilih (usaflix.online / airdate.live) + /tv/<id>/<season>/<episode> + query bersih
         function buildNeatRandomWatchLink(tvId, season, episode, domainOrigin = null) {
             const chosenDomain = domainOrigin || pickRandom(DOMAIN_POOL);
             const baseUrl = `${chosenDomain}/tv/${tvId}/${season}/${episode}`;
@@ -418,56 +428,57 @@
             return arr.slice(0, targetCount).join(' ');
         }
 
-        // Generator Paragraf Deskripsi Panjang, Kaya Detail ID TV & Mengandung Nama Series
+        // Generator Paragraf Deskripsi Panjang dengan Tanda Baca Bersih
         function buildRichNarrativeBlocks(name, season, ep, epTitle = '', epOverview = '') {
-            const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
-            const safeEpOverview = epOverview ? epOverview.replace(/["\r\n]+/g, ' ').trim() : '';
-            const safeShowOverview = currentShowOverview ? currentShowOverview.replace(/["\r\n]+/g, ' ').trim() : '';
+            const cleanName = sanitizePunctuation(name);
+            const safeEpTitle = sanitizePunctuation(epTitle);
+            const safeEpOverview = sanitizePunctuation(epOverview);
+            const safeShowOverview = sanitizePunctuation(currentShowOverview);
 
             const genreText = currentShowGenres.length > 0
-                ? shuffleArray(currentShowGenres).slice(0, 3).join(', ')
-                : 'drama & adventure';
+                ? shuffleArray(currentShowGenres).map(sanitizePunctuation).slice(0, 2).join(' and ')
+                : 'drama and adventure';
 
-            const studioSource = [...new Set([...currentShowStudios, ...currentShowNetworks])];
+            const studioSource = [...new Set([...currentShowStudios, ...currentShowNetworks])].map(sanitizePunctuation).filter(Boolean);
             const studioText = studioSource.length > 0
-                ? shuffleArray(studioSource).slice(0, 2).join(' & ')
-                : name;
+                ? shuffleArray(studioSource).slice(0, 2).join(' and ')
+                : cleanName;
 
             const castText = currentShowCast.length > 0
-                ? shuffleArray(currentShowCast).slice(0, 4).join(', ')
+                ? shuffleArray(currentShowCast).map(sanitizePunctuation).slice(0, 2).join(' and ')
                 : 'the main cast';
 
             const hookPool = [
-                `Experience ${name} Season ${season} Episode ${ep} Full Episode in crisp HDQ quality, packed with unforgettable ${name} highlights and major turning points!`,
-                `Everything you love about ${name} S${season}E${ep} Full HD — featuring standout moments from ${castText} and the signature energy of ${name}.`,
-                `Welcome back! Dive into the thrilling ${genreText} story of ${name} Season ${season} Episode ${ep}, brought to life by ${studioText}.`,
-                `Did you catch every hidden detail in ${name} ${season}x${ep}? Join us as we explore the best scenes, lore, and emotional beats of ${name}.`,
-                `Get caught up with the most intense moments, plot shifts, and standout scenes of ${name} Season ${season} Episode ${ep} Full HD.`,
-                `From the opening scene to the final moment, ${name} S${season}E${ep} delivers nonstop excitement for every ${name} fan!`
+                `Experience ${cleanName} Season ${season} Episode ${ep} Full Episode in crisp HDQ quality, packed with unforgettable ${cleanName} highlights and major turning points!`,
+                `Everything you love about ${cleanName} S${season}E${ep} Full HD featuring standout moments from ${castText} and the signature energy of ${cleanName}.`,
+                `Welcome back! Dive into the thrilling ${genreText} story of ${cleanName} Season ${season} Episode ${ep}, brought to life by ${studioText}.`,
+                `Did you catch every hidden detail in ${cleanName} ${season}x${ep}? Join us as we explore the best scenes, lore, and emotional beats of ${cleanName}.`,
+                `Get caught up with the most intense moments, plot shifts, and standout scenes of ${cleanName} Season ${season} Episode ${ep} Full HD.`,
+                `From the opening scene to the final moment, ${cleanName} S${season}E${ep} delivers nonstop excitement for every ${cleanName} fan!`
             ];
 
             const storyAnalysisPool = [
                 safeEpOverview
-                    ? `In ${name} Season ${season} Episode ${ep}${safeEpTitle ? ` ("${safeEpTitle}")` : ''}: ${safeEpOverview}`
+                    ? `In ${cleanName} Season ${season} Episode ${ep}${safeEpTitle ? ` (${safeEpTitle})` : ''}: ${safeEpOverview}`
                     : (safeEpTitle
-                        ? `In "${safeEpTitle}" (${name} Season ${season} Episode ${ep}), ${castText} drive the story forward with high stakes and memorable moments across ${name}.`
-                        : `In ${name} Season ${season} Episode ${ep}, the ${genreText} storyline escalates as ${castText} face pivotal choices in the world of ${name}.`),
+                        ? `In ${safeEpTitle} (${cleanName} Season ${season} Episode ${ep}), ${castText} drive the story forward with high stakes and memorable moments across ${cleanName}.`
+                        : `In ${cleanName} Season ${season} Episode ${ep}, the ${genreText} storyline escalates as ${castText} face pivotal choices in the world of ${cleanName}.`),
                 safeShowOverview
-                    ? `Rooted in the core premise of ${name} — ${safeShowOverview.slice(0, 190)}${safeShowOverview.length > 190 ? '...' : ''} — Season ${season} Episode ${ep} adds fresh depth to ${name}.`
-                    : `Produced with the ${genreText} touch of ${studioText}, ${name} S${season}E${ep} highlights character growth and strong narrative momentum.`,
-                `Featuring ${castText}, this installment of ${name} blends ${genreText} elements with sharp pacing that keeps viewers hooked from start to finish.`
+                    ? `Rooted in the core premise of ${cleanName} — ${safeShowOverview.slice(0, 180)}${safeShowOverview.length > 180 ? '...' : ''} — Season ${season} Episode ${ep} adds fresh depth to ${cleanName}.`
+                    : `Produced with the ${genreText} touch of ${studioText}, ${cleanName} S${season}E${ep} highlights character growth and strong narrative momentum.`,
+                `Featuring ${castText}, this installment of ${cleanName} blends ${genreText} elements with sharp pacing that keeps viewers hooked from start to finish.`
             ];
 
             const fanTheoryPool = [
-                `Fans of ${name} are sharing theories, reactions, and predictions for what comes next after Season ${season} Episode ${ep} (${studioText} / ${genreText}).`,
-                `Every clue and character interaction in ${name} S${season}E${ep} gives viewers plenty to talk about across the entire ${name} community.`,
-                `With ${castText} leading the action, ${name} Season ${season} Episode ${ep} leaves exciting questions for the rest of Season ${season}.`
+                `Fans of ${cleanName} are sharing theories, reactions, and predictions for what comes next after Season ${season} Episode ${ep} (${studioText} / ${genreText}).`,
+                `Every clue and character interaction in ${cleanName} S${season}E${ep} gives viewers plenty to talk about across the entire ${cleanName} community.`,
+                `With ${castText} leading the action, ${cleanName} Season ${season} Episode ${ep} leaves exciting questions for the rest of Season ${season}.`
             ];
 
             const ctaPool = [
-                `If you love ${name} Season ${season} Episode ${ep}, hit LIKE, SUBSCRIBE with notifications ON, and comment which ${name} scene shocked you most!`,
-                `What was your favorite moment in ${name} S${season}E${ep} with ${castText}? Drop a comment below, smash LIKE, and SUBSCRIBE for more ${name} updates!`,
-                `Big fan of ${name} (${genreText})? Like this video, share your thoughts on Season ${season} Episode ${ep}, and SUBSCRIBE so you never miss a highlight!`
+                `If you love ${cleanName} Season ${season} Episode ${ep}, hit LIKE, SUBSCRIBE with notifications ON, and comment which ${cleanName} scene shocked you most!`,
+                `What was your favorite moment in ${cleanName} S${season}E${ep} with ${castText}? Drop a comment below, smash LIKE, and SUBSCRIBE for more ${cleanName} updates!`,
+                `Big fan of ${cleanName} (${genreText})? Like this video, share your thoughts on Season ${season} Episode ${ep}, and SUBSCRIBE so you never miss a highlight!`
             ];
 
             return {
@@ -481,43 +492,44 @@
         // Membuat 1 blok CSV lengkap (Title, Description, 10 Thumb Paths 1..10, Watch Link)
         function buildSingleCsvBlock(name, season, ep, epTitle = '', epOverview = '', domainOrigin = null) {
             const cleanTitleSlug = toCleanHashtag(name);
-            const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
+            const cleanName = sanitizePunctuation(name);
+            const safeEpTitle = sanitizePunctuation(epTitle);
 
             const titleVariants = [
-                `${name} Season ${season} Episode ${ep} Full Episode`,
-                `${name} Season ${season} Episode ${ep} Full Episode`,
-                `${name} Season ${season} Episode ${ep} -(HD)`,
-                `${name} Season ${season} Episode ${ep} Full Episode HD`,
-                `${name} Season ${season} Episode ${ep} Full HD`,
-                `${name} Season ${season} Episode ${ep} HDQ`,
-                `${name} ; Season ${season} Episode ${ep} HD`,
-                `${name} ; Season ${season} Episode ${ep} - Full Episode`,
-                `${name} Season${season} E${ep} Full Episode | Full HD`,
-                `${name} Season ${season} Episode ${ep} - Full Episode `,
-                `${name} S${season}xEpisode${ep} Full Episode`,
-                `${name} ${season}x${ep} | Season ${season} Episode ${ep} Full HD`,
-                `${name} Season ${season} Episode ${ep} Full Episode`
+                `${cleanName} Season ${season} Episode ${ep} Full Episode`,
+                `${cleanName} Season ${season} Episode ${ep} Full Episode`,
+                `${cleanName} Season ${season} Episode ${ep} -(HD)`,
+                `${cleanName} Season ${season} Episode ${ep} Full Episode HD`,
+                `${cleanName} Season ${season} Episode ${ep} Full HD`,
+                `${cleanName} Season ${season} Episode ${ep} HDQ`,
+                `${cleanName} ; Season ${season} Episode ${ep} HD`,
+                `${cleanName} ; Season ${season} Episode ${ep} - Full Episode`,
+                `${cleanName} Season${season} E${ep} Full Episode | Full HD`,
+                `${cleanName} Season ${season} Episode ${ep} - Full Episode`,
+                `${cleanName} S${season}xEpisode${ep} Full Episode`,
+                `${cleanName} ${season}x${ep} | Season ${season} Episode ${ep} Full HD`,
+                `${cleanName} Season ${season} Episode ${ep} Full Episode`
             ];
             if (safeEpTitle && safeEpTitle.length <= 24) {
-                titleVariants.push(`${name} S${season}E${ep} ${safeEpTitle} Full HD`);
+                titleVariants.push(`${cleanName} S${season}E${ep} ${safeEpTitle} Full HD`);
             }
-            const ultraRandomTitle = pickRandom(titleVariants).replace(/,/g, '');
+            const ultraRandomTitle = pickRandom(titleVariants).replace(/,/g, ' ').replace(/\s{2,}/g, ' ').trim();
 
             const aliasPool = shuffleArray([
-                `${name} S${season}E${ep} Full Episode`,
-                `Watch ${name} Season ${season} Episode ${ep} Full HD`,
-                `${name} ${season}x${ep} Full Episode HD`,
-                `${name} Season ${season} Episode ${ep} Full HD`,
-                `${name} S${season}xE${ep}`,
-                `${name} Season ${season} Ep ${ep} Full Episode`,
-                `${name} S${season} E${ep} Full Episode HDQ`,
-                `${name} S${season} E${ep}`,
-                `${name} S${season}E${ep} Full Episode HDQ`
+                `${cleanName} S${season}E${ep} Full Episode`,
+                `Watch ${cleanName} Season ${season} Episode ${ep} Full HD`,
+                `${cleanName} ${season}x${ep} Full Episode HD`,
+                `${cleanName} Season ${season} Episode ${ep} Full HD`,
+                `${cleanName} S${season}xE${ep}`,
+                `${cleanName} Season ${season} Ep ${ep} Full Episode`,
+                `${cleanName} S${season} E${ep} Full Episode HDQ`,
+                `${cleanName} S${season} E${ep}`,
+                `${cleanName} S${season}E${ep} Full Episode HDQ`
             ]);
             const pickedAliases = aliasPool.slice(0, Math.floor(Math.random() * 4) + 6).join('\n');
 
-            const narrative = buildRichNarrativeBlocks(name, season, ep, epTitle, epOverview);
-            const randomHashtags = buildRichRandomHashtags(name, season, ep, epTitle);
+            const narrative = buildRichNarrativeBlocks(cleanName, season, ep, safeEpTitle, epOverview);
+            const randomHashtags = buildRichRandomHashtags(cleanName, season, ep, safeEpTitle);
 
             const layoutVariants = [
                 `${pickedAliases}\n\n${ultraRandomTitle}\n\n${narrative.story}\n\n${narrative.hook} ${narrative.theory}\n\n${narrative.cta}\n\n${randomHashtags}`,
@@ -531,7 +543,7 @@
             );
 
             const randomWatchUrl = buildNeatRandomWatchLink(showId, season, ep, domainOrigin);
-            const watchFooter = `Watch ${name} S${season} E${ep} Full Ep: ${randomWatchUrl}`;
+            const watchFooter = `Watch ${cleanName} S${season} E${ep} Full Ep: ${randomWatchUrl}`;
 
             const rowFields = [
                 csvEscape(ultraRandomTitle),
@@ -905,7 +917,7 @@
             ctx.restore();
         }
 
-        // Logo studio/network besar & transparan (tanpa kotak latar hitam) di kanan bawah, mengembalikan lebar yang terpakai
+        // Logo studio/network besar & transparan (tanpa kotak latar hitam) di kanan bawah
         function drawTransparentStudioLogo(ctx, width, height) {
             const fallbackName = (currentStudioLogoItems[0] && currentStudioLogoItems[0].name)
                 || currentShowNetworks[0]
@@ -947,7 +959,7 @@
                 ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
                 usedWidth = drawW + margin;
             } else {
-                const label = String(fallbackName).toUpperCase();
+                const label = sanitizePunctuation(fallbackName).toUpperCase();
                 const fontSize = Math.max(16, Math.round(width * 0.022));
                 ctx.font = `800 ${fontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
 
@@ -976,7 +988,7 @@
 
         // Baris memanjang horizontal di pojok kiri bawah: [S X E X] | [Judul Series] • [Full Episode]
         function drawBottomLeftHorizontalStrip(ctx, width, height, showName, seasonNum, epNum, reservedRightWidth = 0) {
-            const cleanShowName = String(showName || 'TV Series').trim();
+            const cleanShowName = sanitizePunctuation(showName) || 'TV Series';
             const seText = `S${parseInt(seasonNum, 10) || 1} E${parseInt(epNum, 10) || 1}`;
             const statusText = 'Full Episode';
 
@@ -991,18 +1003,15 @@
 
             ctx.save();
 
-            // Ukur badge S X E X
             ctx.font = `800 ${seFontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
             const seTextWidth = ctx.measureText(seText).width;
             const sePadX = Math.max(6, Math.round(seFontSize * 0.65));
             const sePillWidth = seTextWidth + (sePadX * 2);
             const sePillHeight = Math.max(17, Math.round(stripHeight * 0.72));
 
-            // Ukur label Full Episode
             ctx.font = `600 ${subFontSize}px "Plus Jakarta Sans", "Inter", Arial, sans-serif`;
             const statusWidth = ctx.measureText(statusText).width;
 
-            // Sesuaikan lebar maksimal strip agar tidak menabrak logo studio besar di kanan bawah
             const availableWidth = Math.max(140, width - margin - reservedRightWidth - margin);
             const maxStripWidth = Math.min(availableWidth, Math.round(width * 0.65));
             const fixedElementsWidth = (padX * 2) + sePillWidth + itemGap + itemGap + statusWidth;
@@ -1026,7 +1035,6 @@
             const stripY = height - margin - stripHeight;
             const centerY = stripY + (stripHeight / 2);
 
-            // Latar memanjang gelap transparan
             ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
             ctx.beginPath();
             ctx.roundRect(stripX, stripY, stripWidth, stripHeight, radius);
@@ -1036,7 +1044,6 @@
             ctx.lineWidth = 1;
             ctx.stroke();
 
-            // 1. Pill S X E X
             const pillX = stripX + padX;
             const pillY = centerY - (sePillHeight / 2);
             ctx.fillStyle = '#2563eb';
@@ -1050,13 +1057,11 @@
             ctx.textBaseline = 'middle';
             ctx.fillText(seText, pillX + sePadX, centerY + 0.5);
 
-            // 2. Judul Series memanjang ke kanan
             const titleX = pillX + sePillWidth + itemGap;
             ctx.fillStyle = '#f8fafc';
             ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", "Montserrat", Arial, sans-serif`;
             ctx.fillText(displayTitle, titleX, centerY + 0.5);
 
-            // 3. Label Full Episode sejajar di sebelah kanan judul
             const statusX = titleX + titleWidth + itemGap;
             ctx.fillStyle = '#94a3b8';
             ctx.font = `600 ${subFontSize}px "Plus Jakarta Sans", "Inter", Arial, sans-serif`;
