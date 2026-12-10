@@ -582,9 +582,9 @@
         async function loadStudioLogoAsset(studioItems) {
             for (const item of studioItems) {
                 if (!item || !item.logoPath) continue;
-                const logoUrl = `https://image.tmdb.org/t/p/w300${item.logoPath}`;
+                const logoUrl = `https://image.tmdb.org/t/p/original${item.logoPath}`;
                 try {
-                    const img = await loadImageSmart(logoUrl, 240);
+                    const img = await loadImageSmart(logoUrl, 480);
                     return { img, name: item.name };
                 } catch {
                     // Coba item studio/network berikutnya
@@ -905,86 +905,77 @@
             ctx.restore();
         }
 
-        function drawStudioLogoBox(ctx, width, height, bottomLeftY, bottomLeftHeight) {
+        // Logo studio/network besar & transparan (tanpa kotak latar hitam) di kanan bawah, mengembalikan lebar yang terpakai
+        function drawTransparentStudioLogo(ctx, width, height) {
             const fallbackName = (currentStudioLogoItems[0] && currentStudioLogoItems[0].name)
                 || currentShowNetworks[0]
                 || currentShowStudios[0]
                 || '';
 
-            if (!loadedStudioLogoImg && !fallbackName) return;
+            if (!loadedStudioLogoImg && !fallbackName) {
+                return { reservedWidth: 0 };
+            }
 
-            const margin = Math.max(10, Math.round(width * 0.013));
-            const boxHeight = Math.max(24, Math.min(bottomLeftHeight, Math.round(height * 0.048)));
-            const padX = Math.max(7, Math.round(width * 0.008));
-            const radius = Math.max(6, Math.round(boxHeight * 0.24));
+            const margin = Math.max(10, Math.round(width * 0.014));
+            const maxLogoHeight = Math.max(44, Math.round(height * 0.105));
+            const maxLogoWidth = Math.min(width * 0.28, 300);
 
             ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+            ctx.shadowBlur = Math.max(10, Math.round(width * 0.01));
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 2;
+
+            let usedWidth = 0;
 
             if (loadedStudioLogoImg && loadedStudioLogoImg.img) {
                 const logoImg = loadedStudioLogoImg.img;
-                const naturalW = logoImg.naturalWidth || 120;
-                const naturalH = logoImg.naturalHeight || 40;
+                const naturalW = logoImg.naturalWidth || 200;
+                const naturalH = logoImg.naturalHeight || 60;
                 const ratio = naturalW / naturalH;
-                const innerMaxH = Math.max(12, boxHeight - Math.max(8, Math.round(boxHeight * 0.34)));
-                const maxLogoW = Math.min(width * 0.18, 150);
-                const drawW = Math.min(maxLogoW, Math.max(20, innerMaxH * ratio));
-                const drawH = drawW / ratio;
-                const boxW = Math.round(drawW + (padX * 2));
-                const boxX = width - margin - boxW;
-                const boxY = height - margin - boxHeight;
 
-                ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
-                ctx.beginPath();
-                ctx.roundRect(boxX, boxY, boxW, boxHeight, radius);
-                ctx.fill();
+                let drawW = maxLogoWidth;
+                let drawH = drawW / ratio;
+                if (drawH > maxLogoHeight) {
+                    drawH = maxLogoHeight;
+                    drawW = drawH * ratio;
+                }
 
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
+                const drawX = width - margin - drawW;
+                const drawY = height - margin - drawH;
 
-                ctx.drawImage(
-                    logoImg,
-                    boxX + ((boxW - drawW) / 2),
-                    boxY + ((boxHeight - drawH) / 2),
-                    drawW,
-                    drawH
-                );
+                ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+                usedWidth = drawW + margin;
             } else {
                 const label = String(fallbackName).toUpperCase();
-                const fontSize = Math.max(10, Math.round(width * 0.0115));
-                ctx.font = `700 ${fontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
-                const maxW = Math.min(width * 0.22, 170);
+                const fontSize = Math.max(16, Math.round(width * 0.022));
+                ctx.font = `800 ${fontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
+
                 let text = label;
-                if (ctx.measureText(text).width > maxW - (padX * 2)) {
-                    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxW - (padX * 2)) {
+                if (ctx.measureText(text).width > maxLogoWidth) {
+                    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxLogoWidth) {
                         text = text.slice(0, -1);
                     }
                     text = `${text}…`;
                 }
-                const boxW = Math.round(ctx.measureText(text).width + (padX * 2));
-                const boxX = width - margin - boxW;
-                const boxY = height - margin - boxHeight;
 
-                ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
-                ctx.beginPath();
-                ctx.roundRect(boxX, boxY, boxW, boxHeight, radius);
-                ctx.fill();
+                const textW = ctx.measureText(text).width;
+                const drawX = width - margin;
+                const drawY = height - margin - (fontSize * 0.45);
 
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-
-                ctx.fillStyle = '#e2e8f0';
-                ctx.textAlign = 'center';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(text, boxX + (boxW / 2), boxY + (boxHeight / 2) + 0.5);
+                ctx.fillText(text, drawX, drawY);
+                usedWidth = textW + margin;
             }
 
             ctx.restore();
+            return { reservedWidth: usedWidth };
         }
 
         // Baris memanjang horizontal di pojok kiri bawah: [S X E X] | [Judul Series] • [Full Episode]
-        function drawBottomLeftHorizontalStrip(ctx, width, height, showName, seasonNum, epNum) {
+        function drawBottomLeftHorizontalStrip(ctx, width, height, showName, seasonNum, epNum, reservedRightWidth = 0) {
             const cleanShowName = String(showName || 'TV Series').trim();
             const seText = `S${parseInt(seasonNum, 10) || 1} E${parseInt(epNum, 10) || 1}`;
             const statusText = 'Full Episode';
@@ -1011,10 +1002,11 @@
             ctx.font = `600 ${subFontSize}px "Plus Jakarta Sans", "Inter", Arial, sans-serif`;
             const statusWidth = ctx.measureText(statusText).width;
 
-            // Batasi lebar total agar tetap sejajar rapi di kiri bawah (sisakan ruang untuk logo studio di kanan bawah)
-            const maxStripWidth = Math.min(width * 0.72, 760);
+            // Sesuaikan lebar maksimal strip agar tidak menabrak logo studio besar di kanan bawah
+            const availableWidth = Math.max(140, width - margin - reservedRightWidth - margin);
+            const maxStripWidth = Math.min(availableWidth, Math.round(width * 0.65));
             const fixedElementsWidth = (padX * 2) + sePillWidth + itemGap + itemGap + statusWidth;
-            const maxTitleWidth = Math.max(50, maxStripWidth - fixedElementsWidth);
+            const maxTitleWidth = Math.max(40, maxStripWidth - fixedElementsWidth);
 
             ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", "Montserrat", Arial, sans-serif`;
             let displayTitle = cleanShowName;
@@ -1071,8 +1063,6 @@
             ctx.fillText(statusText, statusX, centerY + 0.5);
 
             ctx.restore();
-
-            return { y: stripY, height: stripHeight };
         }
 
         function renderAntiMatchCanvas(img, index, targetWidth = null) {
@@ -1125,8 +1115,16 @@
             ctx.putImageData(imageData, 0, 0);
 
             drawTopRightLiveBadge(ctx, width, height);
-            const stripInfo = drawBottomLeftHorizontalStrip(ctx, width, height, currentShowNameRaw, currentSeasonNum, currentEpNum);
-            drawStudioLogoBox(ctx, width, height, stripInfo.y, stripInfo.height);
+            const logoInfo = drawTransparentStudioLogo(ctx, width, height);
+            drawBottomLeftHorizontalStrip(
+                ctx,
+                width,
+                height,
+                currentShowNameRaw,
+                currentSeasonNum,
+                currentEpNum,
+                logoInfo.reservedWidth
+            );
 
             return canvas;
         }
