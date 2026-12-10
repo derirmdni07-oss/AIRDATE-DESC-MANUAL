@@ -192,6 +192,10 @@
         const showId = urlParams.get('id') || '92685'; 
         const TMDB_API_KEY = "22be462e6d3de1dbab03d1ca50847b5a";
         const BATCH_BLOCK_COUNT = 10;
+        const DOMAIN_POOL = [
+            'https://www.usaflix.online',
+            'https://airdate.live'
+        ];
         
         let currentShowNameRaw = ""; 
         let currentShowOverview = "";
@@ -279,15 +283,33 @@
             return arr[Math.floor(Math.random() * arr.length)];
         }
 
+        // Menyiapkan 10 domain (5 usaflix.online + 5 airdate.live) dan mengacak posisinya pada slot 1-10
+        function buildBalancedShuffledDomains(totalBlocks = BATCH_BLOCK_COUNT) {
+            const half = Math.floor(totalBlocks / 2);
+            const list = [];
+
+            for (let i = 0; i < half; i++) {
+                list.push(DOMAIN_POOL[0]);
+                list.push(DOMAIN_POOL[1]);
+            }
+
+            while (list.length < totalBlocks) {
+                list.push(pickRandom(DOMAIN_POOL));
+            }
+
+            return shuffleArray(list);
+        }
+
         // Escape CSV aman standar RFC-4180 agar koma dan tanda kutip dalam field tidak merusak jumlah kolom
         function csvEscape(value) {
             const str = String(value ?? '').replace(/\r\n|\r/g, '\n');
             return `"${str.replace(/"/g, '""')}"`;
         }
 
-        // Link watch tetap berformat: https://airdate.live/tv/<id>/<season>/<episode>?... dengan query rapi dari tv, studios, network
-        function buildNeatRandomWatchLink(tvId, season, episode) {
-            const baseUrl = `https://airdate.live/tv/${tvId}/${season}/${episode}`;
+        // Link watch menggunakan domain terpilih (usaflix.online / airdate.live) + /tv/<id>/<season>/<episode> + query acak
+        function buildNeatRandomWatchLink(tvId, season, episode, domainOrigin = null) {
+            const chosenDomain = domainOrigin || pickRandom(DOMAIN_POOL);
+            const baseUrl = `${chosenDomain}/tv/${tvId}/${season}/${episode}`;
             const studioSlug = toUrlSlug(
                 currentShowStudios.length > 0 ? pickRandom(currentShowStudios) : currentShowNameRaw
             ) || 'studios';
@@ -446,7 +468,7 @@
         }
 
         // Membuat 1 blok CSV lengkap (8 field: Title, Description, 5 Thumb Paths, Watch Link)
-        function buildSingleCsvBlock(name, season, ep, epTitle = '', epOverview = '') {
+        function buildSingleCsvBlock(name, season, ep, epTitle = '', epOverview = '', domainOrigin = null) {
             const cleanTitleSlug = toCleanHashtag(name);
             const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
 
@@ -496,7 +518,7 @@
             const thumbPaths = [1, 2, 3, 4, 5]
                 .map(i => `C:\\Users\\Administrator\\Desktop\\thumb\\${cleanTitleSlug}_s${season}e${ep}_${i}.jpg`);
 
-            const randomWatchUrl = buildNeatRandomWatchLink(showId, season, ep);
+            const randomWatchUrl = buildNeatRandomWatchLink(showId, season, ep, domainOrigin);
             const watchFooter = `Watch ${name} S${season} E${ep} Full Ep: ${randomWatchUrl}`;
 
             const rowFields = [
@@ -512,20 +534,21 @@
             };
         }
 
-        // KOLOM TUNGGAL: Menghasilkan langsung 10 blok ke bawah
+        // KOLOM TUNGGAL: Menghasilkan 10 blok ke bawah dengan 5 usaflix.online + 5 airdate.live di posisi acak 1-10
         function generateUltraRandomColumn1(name, season, episode, epTitle = '', epOverview = '') {
             const ep = parseInt(episode, 10) || 1;
 
             const headingEl = document.getElementById('singleOutputTitle');
             if (headingEl) {
-                headingEl.textContent = `Output CSV (${BATCH_BLOCK_COUNT} Blok) — ${name} S${season}E${ep}`;
+                headingEl.textContent = `Output CSV (${BATCH_BLOCK_COUNT} Blok • 5+5 Acak 1–10) — ${name} S${season}E${ep}`;
             }
 
+            const assignedDomains = buildBalancedShuffledDomains(BATCH_BLOCK_COUNT);
             currentGeneratedTitles = [];
             const lines = [];
 
             for (let b = 0; b < BATCH_BLOCK_COUNT; b++) {
-                const built = buildSingleCsvBlock(name, season, ep, epTitle, epOverview);
+                const built = buildSingleCsvBlock(name, season, ep, epTitle, epOverview, assignedDomains[b]);
                 currentGeneratedTitles.push(built.title);
                 lines.push(built.line);
             }
