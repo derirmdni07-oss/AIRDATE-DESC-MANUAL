@@ -9,10 +9,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
         
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Montserrat', 'Inter', sans-serif;
             background-color: #070b14;
             background-image: 
                 radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.08), transparent 35%),
@@ -44,21 +44,28 @@
             width: 100%;
         }
 
-        .gallery-img {
+        .gallery-card {
+            position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            object-fit: cover;
             border-radius: 0.45rem;
+            overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.09);
             background-color: #1e293b;
             transition: all 0.2s ease;
-            transform: scaleX(-1);
         }
-        
-        .gallery-img:hover {
-            transform: scaleX(-1) scale(1.03);
+
+        .gallery-card:hover {
+            transform: scale(1.03);
             border-color: #3b82f6;
             box-shadow: 0 4px 12px -4px rgba(59, 130, 246, 0.45);
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .content-box {
@@ -113,13 +120,13 @@
 
     <div class="pt-2 pb-6 px-3 max-w-2xl mx-auto space-y-2.5">
         
-        <!-- Panel Preview Thumbnail & Download HD Compact -->
+        <!-- Panel Preview Thumbnail & Download HD Compact (10 Gambar) -->
         <section class="glass-panel p-2 rounded-lg flex flex-col sm:flex-row gap-2 items-stretch">
             <div id="galleryContainer" class="w-full sm:w-[82%] flex items-center"></div>
             <div class="w-full sm:w-[18%] flex items-center">
                 <button id="downloadImagesBtn" class="bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold px-2 py-1.5 rounded-md flex flex-row sm:flex-col items-center justify-center gap-1 text-center text-[10px] uppercase tracking-wider transition-all w-full h-full min-h-[32px] shadow-sm shadow-emerald-950/50">
                     <i class="fa-solid fa-shield-halved text-xs"></i>
-                    <span>Download HD</span>
+                    <span>Download HD (10)</span>
                 </button>
             </div>
         </section>
@@ -192,6 +199,7 @@
         const showId = urlParams.get('id') || '92685'; 
         const TMDB_API_KEY = "22be462e6d3de1dbab03d1ca50847b5a";
         const BATCH_BLOCK_COUNT = 10;
+        const MEDIA_IMAGE_COUNT = 10;
         const DOMAIN_POOL = [
             'https://www.usaflix.online',
             'https://airdate.live'
@@ -203,6 +211,8 @@
         let currentShowStudios = [];
         let currentShowNetworks = [];
         let currentShowCast = [];
+        let currentStudioLogoItems = [];
+        let loadedStudioLogoImg = null;
         let currentSeasonNum = 1;
         let currentSeasonEpisodeNumbers = [1];
         let currentEpNum = 1;
@@ -217,6 +227,7 @@
         let showTagPool = [];
         let backdropPool = []; 
         let currentActiveImages = [];
+        let previewRenderToken = 0;
 
         function getCustomStorageKey(tvId, seasonNum) {
             return `caritv_custom_eps_${tvId}_s${seasonNum}`;
@@ -467,7 +478,7 @@
             };
         }
 
-        // Membuat 1 blok CSV lengkap (8 field: Title, Description, 5 Thumb Paths, Watch Link)
+        // Membuat 1 blok CSV lengkap (Title, Description, 10 Thumb Paths 1..10, Watch Link)
         function buildSingleCsvBlock(name, season, ep, epTitle = '', epOverview = '', domainOrigin = null) {
             const cleanTitleSlug = toCleanHashtag(name);
             const safeEpTitle = epTitle ? epTitle.replace(/["\r\n,]+/g, ' ').trim() : '';
@@ -515,8 +526,9 @@
             ];
             const ultraRandomDescription = pickRandom(layoutVariants);
 
-            const thumbPaths = [1, 2, 3, 4, 5]
-                .map(i => `C:\\Users\\Administrator\\Desktop\\thumb\\${cleanTitleSlug}_s${season}e${ep}_${i}.jpg`);
+            const thumbPaths = Array.from({ length: MEDIA_IMAGE_COUNT }, (_, idx) =>
+                `C:\\Users\\Administrator\\Desktop\\thumb\\${cleanTitleSlug}_s${season}e${ep}_${idx + 1}.jpg`
+            );
 
             const randomWatchUrl = buildNeatRandomWatchLink(showId, season, ep, domainOrigin);
             const watchFooter = `Watch ${name} S${season} E${ep} Full Ep: ${randomWatchUrl}`;
@@ -567,6 +579,20 @@
             );
         }
 
+        async function loadStudioLogoAsset(studioItems) {
+            for (const item of studioItems) {
+                if (!item || !item.logoPath) continue;
+                const logoUrl = `https://image.tmdb.org/t/p/w300${item.logoPath}`;
+                try {
+                    const img = await loadImageSmart(logoUrl, 240);
+                    return { img, name: item.name };
+                } catch {
+                    // Coba item studio/network berikutnya
+                }
+            }
+            return null;
+        }
+
         async function fetchShowRelatedTags(tvId, showObj) {
             const tags = new Set();
             currentShowOverview = showObj.overview || "";
@@ -574,6 +600,8 @@
             currentShowStudios = [];
             currentShowNetworks = [];
             currentShowCast = [];
+            currentStudioLogoItems = [];
+            loadedStudioLogoImg = null;
 
             if (Array.isArray(showObj.genres)) {
                 showObj.genres.forEach(g => {
@@ -586,6 +614,12 @@
             if (Array.isArray(showObj.networks)) {
                 showObj.networks.forEach(n => {
                     if (n.name) currentShowNetworks.push(n.name);
+                    if (n.name || n.logo_path) {
+                        currentStudioLogoItems.push({
+                            name: n.name || 'Network',
+                            logoPath: n.logo_path || ''
+                        });
+                    }
                     const t = toCleanHashtag(n.name);
                     if (t) tags.add(t);
                 });
@@ -596,10 +630,18 @@
                     if (pc.name && !currentShowStudios.includes(pc.name)) {
                         currentShowStudios.push(pc.name);
                     }
+                    if (pc.name || pc.logo_path) {
+                        currentStudioLogoItems.push({
+                            name: pc.name || 'Studio',
+                            logoPath: pc.logo_path || ''
+                        });
+                    }
                     const t = toCleanHashtag(pc.name);
                     if (t) tags.add(t);
                 });
             }
+
+            loadedStudioLogoImg = await loadStudioLogoAsset(currentStudioLogoItems);
 
             try {
                 const creditsRes = await fetch(`https://api.themoviedb.org/3/tv/${tvId}/credits?api_key=${TMDB_API_KEY}&language=en-US`);
@@ -795,62 +837,249 @@
             return urls;
         }
 
-        async function shuffleAndDisplayImages() {
-            const epNumInt = parseInt(currentEpNum, 10) || 1;
-            const epImages = await fetchEpisodeStills(showId, currentSeasonNum, epNumInt);
+        async function loadImageSmart(originalUrl, previewWidth = null) {
+            const candidates = [originalUrl];
+            if (previewWidth) {
+                candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(originalUrl)}&w=${previewWidth}&h=${Math.round(previewWidth * 9 / 16)}&fit=cover&q=92`);
+            }
+            candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(originalUrl)}&q=100`);
 
-            const otherEpStills = Object.entries(episodeStillMap)
-                .filter(([epKey, path]) => parseInt(epKey, 10) !== epNumInt && path)
-                .map(([, path]) => `https://image.tmdb.org/t/p/original${path}`);
-
-            const fallbackPool = [...otherEpStills, ...backdropPool];
-
-            if (epImages.length === 0 && fallbackPool.length === 0) return;
-
-            let selectedImages = [...epImages].sort(() => 0.5 - Math.random()).slice(0, 5);
-
-            if (selectedImages.length < 5 && fallbackPool.length > 0) {
-                const shuffledFallback = [...fallbackPool]
-                    .filter(u => !selectedImages.includes(u))
-                    .sort(() => 0.5 - Math.random());
-
-                for (const url of shuffledFallback) {
-                    if (selectedImages.length >= 5) break;
-                    selectedImages.push(url);
+            let lastError = null;
+            for (const candidateUrl of candidates) {
+                try {
+                    return await new Promise((resolve, reject) => {
+                        const img = new Image();
+                        img.crossOrigin = "anonymous";
+                        img.onload = () => resolve(img);
+                        img.onerror = reject;
+                        img.src = candidateUrl;
+                    });
+                } catch (err) {
+                    lastError = err;
                 }
             }
+            throw lastError || new Error("Unable to load image");
+        }
 
-            const combinedAvailable = [...selectedImages, ...fallbackPool];
-            while (selectedImages.length < 5 && combinedAvailable.length > 0) {
-                selectedImages.push(combinedAvailable[Math.floor(Math.random() * combinedAvailable.length)]);
+        function drawTopRightLiveBadge(ctx, width, height) {
+            const margin = Math.max(10, Math.round(width * 0.013));
+            const fontSize = Math.max(11, Math.round(width * 0.013));
+            const liveLabel = 'LIVE';
+
+            ctx.save();
+            ctx.font = `800 ${fontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
+            const textWidth = ctx.measureText(liveLabel).width;
+            const dotRadius = Math.max(2.6, Math.round(fontSize * 0.22));
+            const dotGap = Math.max(5, Math.round(fontSize * 0.42));
+            const padX = Math.max(7, Math.round(width * 0.008));
+            const boxHeight = Math.max(20, Math.round(fontSize * 1.65));
+            const boxWidth = padX * 2 + (dotRadius * 2) + dotGap + textWidth;
+            const radius = Math.max(4, Math.round(boxHeight * 0.22));
+
+            const boxX = width - margin - boxWidth;
+            const boxY = margin;
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+            ctx.shadowBlur = Math.max(6, Math.round(width * 0.007));
+            ctx.shadowOffsetY = 2;
+
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+
+            const dotX = boxX + padX + dotRadius;
+            const centerY = boxY + (boxHeight / 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(dotX, centerY, dotRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(liveLabel, dotX + dotRadius + dotGap, centerY + 0.5);
+
+            ctx.restore();
+        }
+
+        function drawStudioLogoBox(ctx, width, height, bottomLeftY, bottomLeftHeight) {
+            const fallbackName = (currentStudioLogoItems[0] && currentStudioLogoItems[0].name)
+                || currentShowNetworks[0]
+                || currentShowStudios[0]
+                || '';
+
+            if (!loadedStudioLogoImg && !fallbackName) return;
+
+            const margin = Math.max(10, Math.round(width * 0.013));
+            const boxHeight = Math.max(24, Math.min(bottomLeftHeight, Math.round(height * 0.048)));
+            const padX = Math.max(7, Math.round(width * 0.008));
+            const radius = Math.max(6, Math.round(boxHeight * 0.24));
+
+            ctx.save();
+
+            if (loadedStudioLogoImg && loadedStudioLogoImg.img) {
+                const logoImg = loadedStudioLogoImg.img;
+                const naturalW = logoImg.naturalWidth || 120;
+                const naturalH = logoImg.naturalHeight || 40;
+                const ratio = naturalW / naturalH;
+                const innerMaxH = Math.max(12, boxHeight - Math.max(8, Math.round(boxHeight * 0.34)));
+                const maxLogoW = Math.min(width * 0.18, 150);
+                const drawW = Math.min(maxLogoW, Math.max(20, innerMaxH * ratio));
+                const drawH = drawW / ratio;
+                const boxW = Math.round(drawW + (padX * 2));
+                const boxX = width - margin - boxW;
+                const boxY = height - margin - boxHeight;
+
+                ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxHeight, radius);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.drawImage(
+                    logoImg,
+                    boxX + ((boxW - drawW) / 2),
+                    boxY + ((boxHeight - drawH) / 2),
+                    drawW,
+                    drawH
+                );
+            } else {
+                const label = String(fallbackName).toUpperCase();
+                const fontSize = Math.max(10, Math.round(width * 0.0115));
+                ctx.font = `700 ${fontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
+                const maxW = Math.min(width * 0.22, 170);
+                let text = label;
+                if (ctx.measureText(text).width > maxW - (padX * 2)) {
+                    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxW - (padX * 2)) {
+                        text = text.slice(0, -1);
+                    }
+                    text = `${text}…`;
+                }
+                const boxW = Math.round(ctx.measureText(text).width + (padX * 2));
+                const boxX = width - margin - boxW;
+                const boxY = height - margin - boxHeight;
+
+                ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxHeight, radius);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, boxX + (boxW / 2), boxY + (boxHeight / 2) + 0.5);
             }
 
-            selectedImages.sort(() => 0.5 - Math.random());
-            currentActiveImages = selectedImages;
-
-            let htmlContent = '<div class="gallery-grid">';
-            selectedImages.forEach(url => {
-                const optimizedUrl = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=1200&h=675&fit=cover&q=95`;
-                htmlContent += `<div><img src="${optimizedUrl}" class="gallery-img" loading="lazy" alt="Preview"></div>`;
-            });
-            htmlContent += '</div>';
-
-            document.getElementById('galleryContainer').innerHTML = htmlContent;
+            ctx.restore();
         }
 
-        function loadImageWithCORS(url) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.onload = () => resolve(img);
-                img.onerror = reject;
-                img.src = url;
-            });
+        // Baris memanjang horizontal di pojok kiri bawah: [S X E X] | [Judul Series] • [Full Episode]
+        function drawBottomLeftHorizontalStrip(ctx, width, height, showName, seasonNum, epNum) {
+            const cleanShowName = String(showName || 'TV Series').trim();
+            const seText = `S${parseInt(seasonNum, 10) || 1} E${parseInt(epNum, 10) || 1}`;
+            const statusText = 'Full Episode';
+
+            const margin = Math.max(10, Math.round(width * 0.013));
+            const padX = Math.max(7, Math.round(width * 0.0085));
+            const seFontSize = Math.max(10, Math.round(width * 0.0115));
+            const titleFontSize = Math.max(12, Math.round(width * 0.0145));
+            const subFontSize = Math.max(10, Math.round(width * 0.0115));
+            const itemGap = Math.max(6, Math.round(width * 0.0075));
+            const radius = Math.max(6, Math.round(width * 0.007));
+            const stripHeight = Math.max(24, Math.round(height * 0.048));
+
+            ctx.save();
+
+            // Ukur badge S X E X
+            ctx.font = `800 ${seFontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
+            const seTextWidth = ctx.measureText(seText).width;
+            const sePadX = Math.max(6, Math.round(seFontSize * 0.65));
+            const sePillWidth = seTextWidth + (sePadX * 2);
+            const sePillHeight = Math.max(17, Math.round(stripHeight * 0.72));
+
+            // Ukur label Full Episode
+            ctx.font = `600 ${subFontSize}px "Plus Jakarta Sans", "Inter", Arial, sans-serif`;
+            const statusWidth = ctx.measureText(statusText).width;
+
+            // Batasi lebar total agar tetap sejajar rapi di kiri bawah (sisakan ruang untuk logo studio di kanan bawah)
+            const maxStripWidth = Math.min(width * 0.72, 760);
+            const fixedElementsWidth = (padX * 2) + sePillWidth + itemGap + itemGap + statusWidth;
+            const maxTitleWidth = Math.max(50, maxStripWidth - fixedElementsWidth);
+
+            ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", "Montserrat", Arial, sans-serif`;
+            let displayTitle = cleanShowName;
+            if (ctx.measureText(displayTitle).width > maxTitleWidth) {
+                while (displayTitle.length > 1 && ctx.measureText(`${displayTitle}…`).width > maxTitleWidth) {
+                    displayTitle = displayTitle.slice(0, -1);
+                }
+                displayTitle = `${displayTitle}…`;
+            }
+            const titleWidth = ctx.measureText(displayTitle).width;
+
+            const stripWidth = Math.min(
+                maxStripWidth,
+                (padX * 2) + sePillWidth + itemGap + titleWidth + itemGap + statusWidth
+            );
+            const stripX = margin;
+            const stripY = height - margin - stripHeight;
+            const centerY = stripY + (stripHeight / 2);
+
+            // Latar memanjang gelap transparan
+            ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
+            ctx.beginPath();
+            ctx.roundRect(stripX, stripY, stripWidth, stripHeight, radius);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // 1. Pill S X E X
+            const pillX = stripX + padX;
+            const pillY = centerY - (sePillHeight / 2);
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.roundRect(pillX, pillY, sePillWidth, sePillHeight, Math.max(4, Math.round(sePillHeight * 0.28)));
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `800 ${seFontSize}px "Montserrat", "Plus Jakarta Sans", Arial, sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(seText, pillX + sePadX, centerY + 0.5);
+
+            // 2. Judul Series memanjang ke kanan
+            const titleX = pillX + sePillWidth + itemGap;
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", "Montserrat", Arial, sans-serif`;
+            ctx.fillText(displayTitle, titleX, centerY + 0.5);
+
+            // 3. Label Full Episode sejajar di sebelah kanan judul
+            const statusX = titleX + titleWidth + itemGap;
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = `600 ${subFontSize}px "Plus Jakarta Sans", "Inter", Arial, sans-serif`;
+            ctx.fillText(statusText, statusX, centerY + 0.5);
+
+            ctx.restore();
+
+            return { y: stripY, height: stripHeight };
         }
 
-        function renderAntiMatchCanvas(img, index) {
-            const width = img.naturalWidth;
-            const height = img.naturalHeight;
+        function renderAntiMatchCanvas(img, index, targetWidth = null) {
+            const sourceWidth = img.naturalWidth || 1280;
+            const sourceHeight = img.naturalHeight || 720;
+            const width = targetWidth || sourceWidth;
+            const height = targetWidth ? Math.round(targetWidth * 9 / 16) : sourceHeight;
 
             const canvas = document.createElement('canvas');
             canvas.width = width;
@@ -895,7 +1124,81 @@
             }
             ctx.putImageData(imageData, 0, 0);
 
+            drawTopRightLiveBadge(ctx, width, height);
+            const stripInfo = drawBottomLeftHorizontalStrip(ctx, width, height, currentShowNameRaw, currentSeasonNum, currentEpNum);
+            drawStudioLogoBox(ctx, width, height, stripInfo.y, stripInfo.height);
+
             return canvas;
+        }
+
+        async function shuffleAndDisplayImages() {
+            const renderToken = ++previewRenderToken;
+            const epNumInt = parseInt(currentEpNum, 10) || 1;
+            const epImages = await fetchEpisodeStills(showId, currentSeasonNum, epNumInt);
+
+            const otherEpStills = Object.entries(episodeStillMap)
+                .filter(([epKey, path]) => parseInt(epKey, 10) !== epNumInt && path)
+                .map(([, path]) => `https://image.tmdb.org/t/p/original${path}`);
+
+            const fallbackPool = [...otherEpStills, ...backdropPool];
+
+            if (epImages.length === 0 && fallbackPool.length === 0) return;
+
+            let selectedImages = shuffleArray(epImages).slice(0, MEDIA_IMAGE_COUNT);
+
+            if (selectedImages.length < MEDIA_IMAGE_COUNT && fallbackPool.length > 0) {
+                const shuffledFallback = shuffleArray(
+                    fallbackPool.filter(u => !selectedImages.includes(u))
+                );
+
+                for (const url of shuffledFallback) {
+                    if (selectedImages.length >= MEDIA_IMAGE_COUNT) break;
+                    selectedImages.push(url);
+                }
+            }
+
+            const combinedAvailable = [...selectedImages, ...fallbackPool];
+            while (selectedImages.length < MEDIA_IMAGE_COUNT && combinedAvailable.length > 0) {
+                selectedImages.push(pickRandom(combinedAvailable));
+            }
+
+            selectedImages = shuffleArray(selectedImages).slice(0, MEDIA_IMAGE_COUNT);
+            currentActiveImages = selectedImages;
+
+            if (renderToken !== previewRenderToken) return;
+
+            const galleryContainer = document.getElementById('galleryContainer');
+            let htmlContent = '<div class="gallery-grid">';
+            selectedImages.forEach((_, idx) => {
+                htmlContent += `
+                    <div class="gallery-card" id="previewCard_${idx}">
+                        <div class="w-full h-full flex items-center justify-center text-[9px] text-slate-500 animate-pulse">
+                            #${idx + 1}
+                        </div>
+                    </div>
+                `;
+            });
+            htmlContent += '</div>';
+            galleryContainer.innerHTML = htmlContent;
+
+            for (let i = 0; i < selectedImages.length; i++) {
+                if (renderToken !== previewRenderToken) return;
+                const url = selectedImages[i];
+                const cardEl = document.getElementById(`previewCard_${i}`);
+                if (!cardEl) continue;
+
+                try {
+                    const img = await loadImageSmart(url, 640);
+                    if (renderToken !== previewRenderToken) return;
+                    const previewCanvas = renderAntiMatchCanvas(img, i, 640);
+                    const dataUrl = previewCanvas.toDataURL('image/jpeg', 0.88);
+                    cardEl.innerHTML = `<img src="${dataUrl}" class="gallery-img" alt="Preview ${i + 1}">`;
+                } catch {
+                    if (renderToken !== previewRenderToken) return;
+                    const fallbackUrl = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=640&h=360&fit=cover&q=85`;
+                    cardEl.innerHTML = `<img src="${fallbackUrl}" class="gallery-img" alt="Preview ${i + 1}">`;
+                }
+            }
         }
 
         async function downloadAllImages() {
@@ -909,16 +1212,9 @@
 
             for (let i = 0; i < currentActiveImages.length; i++) {
                 const originalUrl = currentActiveImages[i];
-                const proxyFallbackUrl = `https://wsrv.nl/?url=${encodeURIComponent(originalUrl)}&q=100`;
 
                 try {
-                    let img;
-                    try {
-                        img = await loadImageWithCORS(originalUrl);
-                    } catch {
-                        img = await loadImageWithCORS(proxyFallbackUrl);
-                    }
-
+                    const img = await loadImageSmart(originalUrl);
                     const canvas = renderAntiMatchCanvas(img, i);
                     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.98));
                     const blobUrl = window.URL.createObjectURL(blob);
